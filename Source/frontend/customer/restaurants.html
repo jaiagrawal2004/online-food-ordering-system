@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurants | FoodieHub</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customer.css">
+</head>
+<body>
+
+<header class="customer-navbar">
+    <a href="../index.html" class="brand-logo">Foodie<span>Hub</span></a>
+
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="restaurants.html" class="active">Restaurants</a>
+        <a href="cart.html">Cart</a>
+        <a href="orders.html">My Orders</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="../login.html" class="login-link">Login</a>
+    </div>
+</header>
+
+<main class="page-container">
+
+    <section class="listing-hero">
+        <div>
+            <p class="eyebrow">DISCOVER GREAT FOOD</p>
+            <h1>Restaurants near you</h1>
+            <p>Discover delicious food from your favourite restaurants.</p>
+        </div>
+    </section>
+
+    <section class="search-section">
+        <input
+            type="search"
+            id="restaurantSearch"
+            placeholder="Search restaurants or cuisines..."
+        >
+        <button id="searchButton">Search</button>
+    </section>
+
+    <section class="section-heading">
+        <div>
+            <h2>Explore Restaurants</h2>
+            <p id="restaurantCount">Loading restaurants...</p>
+        </div>
+    </section>
+
+    <div id="restaurantMessage" class="message-box"></div>
+
+    <section id="restaurantList" class="restaurant-grid">
+        <div class="loading-card">Loading restaurants...</div>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <h2>FoodieHub</h2>
+    <p>Good food. Good mood. Delivered to your door.</p>
+    <p>© 2026 FoodieHub. All rights reserved.</p>
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/restaurants.js"></script>
+
+</body>
+</html>

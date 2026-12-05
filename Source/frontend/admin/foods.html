@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Foods | FoodieHub Admin</title>
+
+    <link rel="stylesheet" href="../css/admin-foods.css">
+</head>
+<body>
+
+    <div class="admin-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">Foodie<span>Hub</span></div>
+            <p class="sidebar-label">ADMIN PANEL</p>
+
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="restaurants.html">Restaurants</a>
+                <a href="users.html">Customers</a>
+                <a href="foods.html" class="active">Foods</a>
+                <a href="orders.html">Orders</a>
+                <a href="categories.html">Categories</a>
+            </nav>
+
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Manage Foods</h1>
+                    <p>Manage all food items across restaurants.</p>
+                </div>
+
+                <button class="admin-profile">Admin</button>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <p>Total Foods</p>
+                    <h2 id="totalFoods">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Available Foods</p>
+                    <h2 id="availableFoods">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>Unavailable Foods</p>
+                    <h2 id="unavailableFoods">0</h2>
+                </div>
+            </section>
+
+            <!-- Food Management -->
+            <section class="food-section">
+
+                <div class="section-header">
+                    <div>
+                        <h2>Food Items</h2>
+                        <p>View and manage food listings.</p>
+                    </div>
+
+                    <button id="addFoodBtn" class="primary-btn">
+                        + Add New Food
+                    </button>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="filter-bar">
+                    <input
+                        type="search"
+                        id="searchFood"
+                        placeholder="Search food by name..."
+                    >
+
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                    </select>
+
+                    <select id="availabilityFilter">
+                        <option value="">All Availability</option>
+                        <option value="true">Available</option>
+                        <option value="false">Unavailable</option>
+                    </select>
+
+                    <button id="refreshBtn" class="secondary-btn">
+                        Refresh
+                    </button>
+                </div>
+
+                <!-- Food Table -->
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Food</th>
+                                <th>Restaurant</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Availability</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="foodsTableBody">
+                            <tr>
+                                <td colspan="6" class="empty-message">
+                                    Loading foods...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Add / Edit Food Modal -->
+    <div id="foodModal" class="modal hidden">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Food</h2>
+                <button type="button" id="closeModalBtn" class="close-btn">
+                    &times;
+                </button>
+            </div>
+
+            <form id="foodForm">
+
+                <input type="hidden" id="foodId">
+
+                <div class="form-group">
+                    <label for="foodName">Food Name</label>
+                    <input
+                        type="text"
+                        id="foodName"
+                        placeholder="Enter food name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="foodDescription">Description</label>
+                    <textarea
+                        id="foodDescription"
+                        placeholder="Enter food description"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="foodPrice">Price (₹)</label>
+                        <input
+                            type="number"
+                            id="foodPrice"
+                            min="1"
+                            placeholder="Enter price"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="foodCategory">Category</label>
+                        <select id="foodCategory" required>
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="restaurantId">Restaurant ID</label>
+                    <input
+                        type="number"
+                        id="restaurantId"
+                        min="1"
+                        placeholder="Enter restaurant ID"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="foodImage">Food Image URL</label>
+                    <input
+                        type="url"
+                        id="foodImage"
+                        placeholder="https://example.com/food.jpg"
+                    >
+                </div>
+
+                <div class="form-row checkbox-row">
+                    <label>
+                        <input type="checkbox" id="isVegetarian">
+                        Vegetarian
+                    </label>
+
+                    <label>
+                        <input type="checkbox" id="isAvailable" checked>
+                        Available
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" id="cancelBtn" class="secondary-btn">
+                        Cancel
+                    </button>
+
+                    <button type="submit" id="saveFoodBtn" class="primary-btn">
+                        Save Food
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/admin-foods.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pending Orders | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/owner-pending-orders.css">
+
+    <script src="../js/api.js" defer></script>
+    <script src="../js/owner-pending-orders.js" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">Foodie<span>Hub</span></div>
+
+        <div class="header-right">
+            <span>Restaurant Owner</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <div>
+                <h1>Pending Orders</h1>
+                <p>Manage and respond to your restaurant orders.</p>
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn">
+                ↻ Refresh Orders
+            </button>
+        </div>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Pending Orders</p>
+                <h2 id="pendingCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Accepted Orders</p>
+                <h2 id="acceptedCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Rejected Orders</p>
+                <h2 id="rejectedCount">0</h2>
+            </div>
+
+        </section>
+
+        <section class="orders-section">
+
+            <div class="section-heading">
+                <h2>New Orders</h2>
+                <span>Accept or reject incoming orders</span>
+            </div>
+
+            <div id="ordersContainer">
+                <div class="empty-orders">
+                    Loading orders...
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

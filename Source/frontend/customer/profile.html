@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | FoodieHub</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customer.css">
+
+    <style>
+        body{background:#fffaf4}
+        .profile-page{max-width:1000px;margin:45px auto;padding:0 20px}
+        .profile-heading{margin-bottom:28px}
+        .profile-heading h1{font-size:34px;color:#263449;margin:0 0 8px}
+        .profile-heading p{color:#858585}
+        .profile-layout{display:grid;grid-template-columns:260px 1fr;gap:25px}
+        .profile-sidebar,.profile-content{background:white;border:1px solid #eee8e0;border-radius:15px;padding:25px}
+        .profile-avatar{width:85px;height:85px;border-radius:50%;background:#fff0e5;color:#c77b4c;display:grid;place-items:center;font-size:35px;font-weight:800;margin-bottom:15px}
+        .profile-sidebar h3{margin:0 0 7px}
+        .profile-sidebar p{color:#888;font-size:13px;overflow-wrap:anywhere}
+        .profile-menu{margin-top:25px;display:grid;gap:10px}
+        .profile-menu a{padding:12px;border-radius:8px;text-decoration:none;color:#394456;font-weight:600}
+        .profile-menu a.active,.profile-menu a:hover{background:#fff0e5;color:#c77b4c}
+        .profile-content h2{margin-top:0;color:#263449}
+        .profile-form{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+        .field label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+        .field input{width:100%;padding:13px;border:1px solid #e5e1dc;border-radius:8px;font-size:14px;background:#fafafa}
+        .field input:read-only{color:#555}
+        .full{grid-column:1/-1}
+        .save-button{border:0;background:#d27b48;color:white;padding:13px 22px;border-radius:8px;font-weight:700;cursor:pointer}
+        .profile-note{font-size:13px;color:#888;line-height:1.6;margin-top:18px}
+        #profileMessage{font-size:14px;margin-top:15px}
+        @media(max-width:700px){.profile-layout{grid-template-columns:1fr}.profile-form{grid-template-columns:1fr}.full{grid-column:auto}}
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="container nav-container">
+        <a href="home.html" class="logo">Foodie<span>Hub</span></a>
+        <nav class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="orders.html">My Orders</a>
+            <a href="favorites.html">Favorites</a>
+        </nav>
+        <div class="nav-buttons">
+            <a href="cart.html" class="cart-link">🛒 Cart</a>
+            <a href="profile.html" class="profile-link">Profile</a>
+        </div>
+    </div>
+</header>
+
+<main class="profile-page">
+
+    <div class="profile-heading">
+        <span class="eyebrow">YOUR ACCOUNT</span>
+        <h1>My Profile</h1>
+        <p>Manage your personal account information.</p>
+    </div>
+
+    <div class="profile-layout">
+
+        <aside class="profile-sidebar">
+            <div class="profile-avatar" id="avatar">U</div>
+            <h3 id="sidebarName">FoodieHub Customer</h3>
+            <p id="sidebarEmail">Loading profile...</p>
+
+            <nav class="profile-menu">
+                <a href="profile.html" class="active">👤 Personal Information</a>
+                <a href="orders.html">📦 My Orders</a>
+                <a href="favorites.html">❤️ My Favorites</a>
+                <a href="cart.html">🛒 My Cart</a>
+                <a href="../forgot-password.html">🔒 Reset Password</a>
+            </nav>
+        </aside>
+
+        <section class="profile-content">
+            <h2>Personal Information</h2>
+
+            <form id="profileForm" class="profile-form">
+
+                <div class="field">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" readonly>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" readonly>
+                </div>
+
+                <div class="field full">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" readonly placeholder="Not available">
+                </div>
+
+                <div class="field full">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" readonly placeholder="Manage your delivery address at checkout">
+                </div>
+
+                <div class="full">
+                    <button type="button" class="save-button" id="editButton">
+                        Edit Profile
+                    </button>
+                </div>
+
+            </form>
+
+            <p id="profileMessage" role="status"></p>
+
+            <p class="profile-note">
+                Profile information is loaded from your backend account.
+                Editing and saving will be enabled after connecting your
+                actual profile update API.
+            </p>
+        </section>
+
+    </div>
+</main>
+
+<script src="../js/api.js"></script>
+<script>
+    const token = ApiService.getToken();
+
+    if (!token) {
+        window.location.href = "../login.html";
+    }
+
+    /*
+      IMPORTANT:
+      Replace this endpoint with the exact mapping from your
+      UserController. It has not been provided yet.
+    */
+    const PROFILE_ENDPOINT = "/api/users/profile";
+
+    async function loadProfile() {
+        const message = document.getElementById("profileMessage");
+
+        try {
+            const user = await ApiService.get(PROFILE_ENDPOINT);
+
+            document.getElementById("fullName").value =
+                user.fullName || "";
+
+            document.getElementById("email").value =
+                user.email || "";
+
+            document.getElementById("phone").value =
+                user.mobile || user.phone || "";
+
+            document.getElementById("address").value =
+                user.address?.streetAddress || user.address || "";
+
+            document.getElementById("sidebarName").textContent =
+                user.fullName || "FoodieHub Customer";
+
+            document.getElementById("sidebarEmail").textContent =
+                user.email || "";
+
+            document.getElementById("avatar").textContent =
+                (user.fullName || "U").charAt(0).toUpperCase();
+
+        } catch (error) {
+            message.style.color = "#b54747";
+            message.textContent =
+                "Profile could not be loaded. Please verify the profile API endpoint in UserController. " +
+                error.message;
+        }
+    }
+
+    document.getElementById("editButton").addEventListener("click", function() {
+        document.getElementById("profileMessage").style.color = "#a56a35";
+        document.getElementById("profileMessage").textContent =
+            "Profile editing will be connected after checking your UserController update API.";
+    });
+
+    loadProfile();
+</script>
+
+</body>
+</html>

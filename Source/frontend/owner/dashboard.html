@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Restaurant Owner Dashboard</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="admin-layout owner-layout">
+
+    <aside class="admin-sidebar" id="ownerSidebar">
+
+        <a href="dashboard.html" class="admin-brand">
+            Foodie<span>Hub</span>
+        </a>
+
+        <p class="sidebar-heading">RESTAURANT</p>
+
+        <a href="dashboard.html" class="sidebar-link active">📊 Dashboard</a>
+        <a href="restaurant.html" class="sidebar-link">🏪 My Restaurant</a>
+        <a href="menu.html" class="sidebar-link">🍔 Food Menu</a>
+        <a href="categories.html" class="sidebar-link">📂 Categories</a>
+
+        <p class="sidebar-heading">ORDERS</p>
+
+        <a href="orders.html" class="sidebar-link">📦 All Orders</a>
+        <a href="pending-orders.html" class="sidebar-link">⏳ Pending Orders</a>
+
+        <p class="sidebar-heading">BUSINESS</p>
+
+        <a href="earnings.html" class="sidebar-link">💰 Earnings</a>
+        <a href="reviews.html" class="sidebar-link">⭐ Reviews</a>
+        <a href="ingredients.html" class="sidebar-link">🥗 Ingredients</a>
+
+        <p class="sidebar-heading">ACCOUNT</p>
+
+        <a href="profile.html" class="sidebar-link">👤 My Profile</a>
+        <a href="settings.html" class="sidebar-link">⚙️ Settings</a>
+
+        <button id="logoutButton" class="admin-logout">Logout ↗</button>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton">☰</button>
+
+                <div>
+                    <h1>Restaurant Dashboard</h1>
+                    <p>Manage your restaurant business.</p>
+                </div>
+            </div>
+
+            <div class="admin-user">
+                <div class="admin-avatar">O</div>
+                <div>
+                    <strong>Restaurant Owner</strong>
+                    <small>Owner Account</small>
+                </div>
+            </div>
+
+        </header>
+
+        <section class="admin-welcome">
+            <div>
+                <span>RESTAURANT OWNER PANEL</span>
+                <h2>Grow your restaurant with FoodieHub!</h2>
+                <p>Manage food items, orders, customers and your restaurant.</p>
+            </div>
+            <div class="welcome-icon">🍽️</div>
+        </section>
+
+        <!-- STATISTICS -->
+
+        <section class="admin-stats">
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Total Orders</span>
+                    <span class="stat-icon orange">📦</span>
+                </div>
+                <h2 id="totalOrders">--</h2>
+                <p>Orders received</p>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Pending Orders</span>
+                    <span class="stat-icon blue">⏳</span>
+                </div>
+                <h2 id="pendingOrders">--</h2>
+                <p>Orders awaiting action</p>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Food Items</span>
+                    <span class="stat-icon green">🍔</span>
+                </div>
+                <h2 id="totalFoods">--</h2>
+                <p>Menu items</p>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Total Earnings</span>
+                    <span class="stat-icon purple">₹</span>
+                </div>
+                <h2 id="totalEarnings">--</h2>
+                <p>Revenue information</p>
+            </article>
+
+        </section>
+
+        <!-- QUICK ACTIONS -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Manage your restaurant quickly</p>
+                </div>
+            </div>
+
+            <div class="admin-quick-grid">
+
+                <a href="restaurant.html" class="quick-card">
+                    <span>🏪</span>
+                    <strong>My Restaurant</strong>
+                    <small>Update restaurant details</small>
+                </a>
+
+                <a href="menu.html" class="quick-card">
+                    <span>🍔</span>
+                    <strong>Manage Menu</strong>
+                    <small>Add or update food items</small>
+                </a>
+
+                <a href="orders.html" class="quick-card">
+                    <span>📦</span>
+                    <strong>Manage Orders</strong>
+                    <small>View customer orders</small>
+                </a>
+
+                <a href="ingredients.html" class="quick-card">
+                    <span>🥗</span>
+                    <strong>Ingredients</strong>
+                    <small>Manage food ingredients</small>
+                </a>
+
+                <a href="earnings.html" class="quick-card">
+                    <span>💰</span>
+                    <strong>View Earnings</strong>
+                    <small>Check revenue records</small>
+                </a>
+
+                <a href="reviews.html" class="quick-card">
+                    <span>⭐</span>
+                    <strong>Customer Reviews</strong>
+                    <small>View customer feedback</small>
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- RESTAURANT STATUS -->
+
+        <section class="admin-content-grid">
+
+            <div class="admin-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Restaurant Status</h2>
+                        <p>Control your restaurant availability</p>
+                    </div>
+                </div>
+
+                <div class="restaurant-status-box">
+                    <div>
+                        <strong>Restaurant Availability</strong>
+                        <p>Choose whether customers can order from your restaurant.</p>
+                    </div>
+
+                    <label class="owner-switch">
+                        <input type="checkbox" id="restaurantStatus">
+                        <span class="owner-slider"></span>
+                    </label>
+                </div>
+
+                <p id="statusMessage" class="status-message">
+                    Status update API will be connected later.
+                </p>
+
+            </div>
+
+            <div class="admin-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h2>Business Overview</h2>
+                        <p>Your restaurant management</p>
+                    </div>
+                </div>
+
+                <div class="overview-item">
+                    <span class="overview-icon">🍔</span>
+                    <div>
+                        <strong>Food Menu</strong>
+                        <p>Keep your menu and food prices updated.</p>
+                    </div>
+                </div>
+
+                <div class="overview-item">
+                    <span class="overview-icon">📦</span>
+                    <div>
+                        <strong>Customer Orders</strong>
+                        <p>Review and process incoming orders.</p>
+                    </div>
+                </div>
+
+                <div class="overview-item">
+                    <span class="overview-icon">⭐</span>
+                    <div>
+                        <strong>Customer Feedback</strong>
+                        <p>Check reviews and improve service.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT ORDERS -->
+
+        <section class="admin-panel recent-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Recent Orders</h2>
+                    <p>Latest customer orders</p>
+                </div>
+
+                <a href="orders.html" class="view-all">View All →</a>
+            </div>
+
+            <div class="table-responsive">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="recentOrders">
+                        <tr>
+                            <td colspan="4" class="empty-table">
+                                Order API is not connected yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            © 2026 FoodieHub. Restaurant Owner Panel.
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/api.js"></script>
+
+<script>
+    // Authentication check
+    const token = sessionStorage.getItem("token");
+    const role = sessionStorage.getItem("role");
+
+    if (!token) {
+        window.location.href = "../login.html";
+    } else if (role && role !== "ROLE_RESTAURANT_OWNER" && role !== "ROLE_ADMIN") {
+        window.location.href = "../login.html";
+    }
+
+    // Mobile sidebar
+    document.getElementById("menuButton").addEventListener("click", function () {
+        document.getElementById("ownerSidebar").classList.toggle("show");
+    });
+
+    // Restaurant status is UI only until backend endpoint is connected
+    document.getElementById("restaurantStatus").addEventListener("change", function () {
+        document.getElementById("statusMessage").textContent =
+            "Display only: connect the restaurant status API to save this change.";
+    });
+
+    // Logout
+    document.getElementById("logoutButton").addEventListener("click", function () {
+        if (typeof ApiService !== "undefined") {
+            ApiService.clearToken();
+        } else {
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("role");
+        }
+
+        window.location.href = "../login.html";
+    });
+</script>
+
+</body>
+</html>

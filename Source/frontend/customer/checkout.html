@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Checkout</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/checkout.css">
+</head>
+<body>
+
+<header class="checkout-header">
+    <a href="home.html" class="checkout-logo">Foodie<span>Hub</span></a>
+    <div class="secure-text">🔒 Secure Checkout</div>
+    <a href="cart.html" class="back-cart">← Back to Cart</a>
+</header>
+
+<main class="checkout-container">
+
+    <div class="checkout-title">
+        <h1>Checkout</h1>
+        <p>Complete your order in a few simple steps.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+        <!-- LEFT SECTION -->
+
+        <section class="checkout-left">
+
+            <!-- DELIVERY ADDRESS -->
+
+            <div class="checkout-card">
+                <div class="checkout-card-heading">
+                    <div>
+                        <span class="step-number">1</span>
+                        <h2>Delivery Address</h2>
+                    </div>
+                    <span class="section-icon">📍</span>
+                </div>
+
+                <form id="addressForm">
+
+                    <div class="checkout-form-grid">
+
+                        <div class="checkout-field">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" placeholder="Enter your name" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="phone">Mobile Number *</label>
+                            <input type="tel" id="phone" maxlength="10" pattern="[0-9]{10}"
+                                   placeholder="10-digit mobile number" required>
+                        </div>
+
+                        <div class="checkout-field full-width">
+                            <label for="address">Full Address *</label>
+                            <textarea id="address" rows="3"
+                                      placeholder="House number, street, area..." required></textarea>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" placeholder="City" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="pincode">PIN Code *</label>
+                            <input type="text" id="pincode" maxlength="6"
+                                   pattern="[0-9]{6}" placeholder="6-digit PIN code" required>
+                        </div>
+
+                        <div class="checkout-field full-width">
+                            <label for="landmark">Landmark (Optional)</label>
+                            <input type="text" id="landmark" placeholder="Nearby landmark">
+                        </div>
+
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="checkout-card">
+
+                <div class="checkout-card-heading">
+                    <div>
+                        <span class="step-number">2</span>
+                        <h2>Payment Method</h2>
+                    </div>
+                    <span class="section-icon">💳</span>
+                </div>
+
+                <div class="payment-options">
+
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="COD" checked>
+                        <span class="payment-icon">💵</span>
+                        <span class="payment-info">
+                            <strong>Cash on Delivery</strong>
+                            <small>Pay when your order arrives</small>
+                        </span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="paymentMethod" value="ONLINE">
+                        <span class="payment-icon">💳</span>
+                        <span class="payment-info">
+                            <strong>Online Payment</strong>
+                            <small>UPI, Debit Card, Credit Card</small>
+                        </span>
+                    </label>
+
+                </div>
+
+                <p class="payment-note" id="paymentNote">
+                    Cash on Delivery availability will be confirmed by the backend.
+                </p>
+
+            </div>
+
+            <!-- ORDER NOTE -->
+
+            <div class="checkout-card">
+
+                <div class="checkout-card-heading">
+                    <div>
+                        <span class="step-number">3</span>
+                        <h2>Order Instructions</h2>
+                    </div>
+                    <span class="section-icon">📝</span>
+                </div>
+
+                <textarea id="orderNote" rows="3"
+                          placeholder="Any special instructions for your order?"></textarea>
+
+            </div>
+
+        </section>
+
+        <!-- RIGHT SECTION -->
+
+        <aside class="checkout-right">
+
+            <div class="checkout-card order-summary">
+
+                <h2>Order Summary</h2>
+
+                <div id="checkoutItems" class="checkout-items">
+                    <p class="loading-text">Loading cart...</p>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row">
+                    <span>Item Total</span>
+                    <strong id="itemTotal">₹0.00</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <strong id="deliveryFee">₹0.00</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Taxes</span>
+                    <strong id="taxAmount">₹0.00</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Discount</span>
+                    <strong id="discountAmount">- ₹0.00</strong>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-row grand-total">
+                    <span>Grand Total</span>
+                    <strong id="grandTotal">₹0.00</strong>
+                </div>
+
+                <button type="button" id="placeOrderButton" class="place-order-button">
+                    Place Order →
+                </button>
+
+                <p class="terms-text">
+                    By placing your order, you agree to our Terms and Conditions.
+                </p>
+
+                <div id="checkoutMessage" class="checkout-message" role="status"></div>
+
+            </div>
+
+            <div class="checkout-help">
+                <span>🛡️</span>
+                <div>
+                    <strong>Safe and Secure</strong>
+                    <p>Your checkout information is protected.</p>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+<footer class="checkout-footer">
+    © 2026 FoodieHub. All rights reserved.
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/checkout.js"></script>
+
+</body>
+</html>
