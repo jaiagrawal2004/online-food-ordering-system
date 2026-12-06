@@ -40,13 +40,22 @@ public class FoodServiceImplementation implements FoodService {
         food.setFoodCategory(category);
         food.setCreationDate(new Date());
         food.setDescription(req.getDescription());
-        food.setImages(req.getImages());
+        food.setImages(
+                req.getImages() != null ? req.getImages() : new ArrayList<>()
+        );
         food.setName(req.getName());
-        food.setPrice((long) req.getPrice());
+        food.setPrice(req.getPrice());
         food.setSeasonal(req.isSeasonal());
         food.setVegetarian(req.isVegetarian());
-        food.setIngredients(req.getIngredients());
+        food.setIngredients(
+                req.getIngredients() != null
+                        ? req.getIngredients()
+                        : new ArrayList<>()
+        );
         food.setRestaurant(restaurant);
+
+        // Newly created food is available by default.
+        food.setAvailable(true);
 
         Food savedFood = foodRepository.save(food);
 
@@ -69,7 +78,7 @@ public class FoodServiceImplementation implements FoodService {
 
         if (restaurant != null && restaurant.getFoods() != null) {
             restaurant.getFoods().removeIf(
-                item -> item.getId().equals(foodId)
+                    item -> item.getId().equals(foodId)
             );
         }
 
@@ -109,21 +118,18 @@ public class FoodServiceImplementation implements FoodService {
     }
 
     private List<Food> filterByVegetarian(List<Food> foods) {
-
         return foods.stream()
                 .filter(Food::isVegetarian)
                 .collect(Collectors.toList());
     }
 
     private List<Food> filterByNonveg(List<Food> foods) {
-
         return foods.stream()
                 .filter(food -> !food.isVegetarian())
                 .collect(Collectors.toList());
     }
 
     private List<Food> filterBySeasonal(List<Food> foods) {
-
         return foods.stream()
                 .filter(Food::isSeasonal)
                 .collect(Collectors.toList());
@@ -133,20 +139,18 @@ public class FoodServiceImplementation implements FoodService {
             List<Food> foods,
             String foodCategory
     ) {
-
         return foods.stream()
                 .filter(food ->
-                    food.getFoodCategory() != null
-                    && food.getFoodCategory().getName() != null
-                    && food.getFoodCategory().getName()
-                            .equalsIgnoreCase(foodCategory.trim())
+                        food.getFoodCategory() != null
+                        && food.getFoodCategory().getName() != null
+                        && food.getFoodCategory().getName()
+                                .equalsIgnoreCase(foodCategory.trim())
                 )
                 .collect(Collectors.toList());
     }
 
     @Override
     public List<Food> searchFood(String keyword) {
-
         if (keyword == null || keyword.isBlank()) {
             return new ArrayList<>();
         }
@@ -159,8 +163,37 @@ public class FoodServiceImplementation implements FoodService {
     public Food updateAvailibilityStatus(Long id) throws FoodException {
 
         Food food = findFoodById(id);
-
         food.setAvailable(!food.isAvailable());
+
+        return foodRepository.save(food);
+    }
+
+    @Override
+    @Transactional
+    public Food updateFood(
+            Long foodId,
+            CreateFoodRequest req,
+            Category category,
+            Restaurant restaurant
+    ) throws FoodException {
+
+        Food food = findFoodById(foodId);
+
+        food.setName(req.getName());
+        food.setDescription(req.getDescription());
+        food.setPrice(req.getPrice());
+        food.setFoodCategory(category);
+        food.setRestaurant(restaurant);
+        food.setVegetarian(req.isVegetarian());
+        food.setSeasonal(req.isSeasonal());
+
+        if (req.getImages() != null) {
+            food.setImages(req.getImages());
+        }
+
+        if (req.getIngredients() != null) {
+            food.setIngredients(req.getIngredients());
+        }
 
         return foodRepository.save(food);
     }

@@ -18,7 +18,7 @@ const API = {
     cart: "/api/cart/",
     addCart: "/api/cart/add",
     updateCart: "/api/cart-item/update",
-    removeCartItem: "/api/cart-item",
+    removeCartItem: "/api/cart-item/{id}/remove",
     cartTotal: "/api/cart/total",
     clearCart: "/api/cart/clear"
 };
@@ -142,10 +142,19 @@ const ApiService = {
         });
     },
 
-    // DELETE
+        // DELETE
     delete(endpoint) {
         return this.request(endpoint, {
             method: "DELETE"
         });
+    },
+
+    // PATCH
+    patch(endpoint, data) {
+        return this.request(endpoint, {
+            method: "PATCH",
+            body: JSON.stringify(data)
+        });
     }
+
 };

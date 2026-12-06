@@ -1,37 +1,68 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Pending Orders | FoodieHub Admin</title>
+
+    <!-- Pending Orders CSS -->
     <link rel="stylesheet" href="../css/pending-orders.css">
+
+    <!-- Responsive CSS -->
+    <link rel="stylesheet" href="../css/responsive.css">
 </head>
+
 <body>
 
 <div class="admin-layout">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-        <div class="brand">Foodie<span>Hub</span></div>
+
+        <div class="brand">
+            Foodie<span>Hub</span>
+        </div>
+
         <p class="sidebar-label">ADMIN PANEL</p>
 
         <nav class="sidebar-nav">
+
             <a href="dashboard.html">Dashboard</a>
+
             <a href="restaurants.html">Restaurants</a>
+
             <a href="users.html">Users</a>
+
             <a href="foods.html">Foods</a>
+
             <a href="orders.html">All Orders</a>
-            <a href="pending-orders.html" class="active">Pending Orders</a>
+
+            <a href="pending-orders.html" class="active">
+                Pending Orders
+            </a>
+
             <a href="payments.html">Payments</a>
+
             <a href="categories.html">Categories</a>
+
         </nav>
 
-        <button id="logoutBtn" class="logout-btn">Logout</button>
+        <button id="logoutBtn" class="logout-btn">
+            Logout
+        </button>
+
     </aside>
 
+
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
+        <!-- TOPBAR -->
         <header class="topbar">
+
             <div>
                 <h1>Pending Orders</h1>
                 <p>View all orders waiting for processing</p>
@@ -40,33 +71,51 @@
             <button id="refreshBtn" class="refresh-btn">
                 Refresh Orders
             </button>
+
         </header>
 
+
+        <!-- STATISTICS -->
         <section class="stats-grid">
 
             <div class="stat-card">
+
                 <div class="stat-icon">📦</div>
+
                 <p>Total Pending Orders</p>
+
                 <h2 id="totalPendingOrders">0</h2>
+
             </div>
 
+
             <div class="stat-card">
+
                 <div class="stat-icon amount-icon">₹</div>
+
                 <p>Pending Order Value</p>
+
                 <h2 id="pendingOrderValue">₹0</h2>
+
             </div>
 
         </section>
 
+
+        <!-- ORDERS SECTION -->
         <section class="orders-section">
 
             <div class="section-heading">
+
                 <div>
                     <h2>Pending Orders List</h2>
-                    <p>Orders with PENDING status</p>
+                    <p>Orders with PENDING or PLACED status</p>
                 </div>
+
             </div>
 
+
+            <!-- SEARCH -->
             <div class="filters">
 
                 <input
@@ -77,10 +126,14 @@
 
             </div>
 
+
+            <!-- ORDERS TABLE -->
             <div class="table-container">
 
                 <table>
+
                     <thead>
+
                         <tr>
                             <th>Order ID</th>
                             <th>Customer</th>
@@ -90,15 +143,20 @@
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
+
                     </thead>
 
+
                     <tbody id="ordersTableBody">
+
                         <tr>
                             <td colspan="7" class="empty-message">
                                 Loading pending orders...
                             </td>
                         </tr>
+
                     </tbody>
+
                 </table>
 
             </div>
@@ -106,31 +164,43 @@
         </section>
 
     </main>
+
 </div>
 
-<!-- Order Details Modal -->
 
+<!-- ORDER DETAILS MODAL -->
 <div id="orderModal" class="modal hidden">
 
     <div class="modal-content">
 
         <div class="modal-header">
+
             <div>
                 <h2>Order Details</h2>
                 <p>Pending order information</p>
             </div>
 
-            <button id="closeModalBtn" class="close-btn">
+            <button
+                id="closeModalBtn"
+                class="close-btn"
+                type="button">
+
                 &times;
+
             </button>
+
         </div>
 
+
+        <!-- ORDER DETAILS WILL LOAD HERE -->
         <div id="orderDetails"></div>
 
     </div>
 
 </div>
 
+
+<!-- JAVASCRIPT -->
 <script src="../js/api.js"></script>
 <script src="../js/pending-orders.js"></script>
 

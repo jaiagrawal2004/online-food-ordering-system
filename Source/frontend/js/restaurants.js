@@ -1,7 +1,9 @@
 
-const restaurantList = document.getElementById("restaurant-list");
-const searchInput = document.getElementById("search-input");
-const searchButton = document.getElementById("search-btn");
+const restaurantList = document.getElementById("restaurantList");
+const searchInput = document.getElementById("restaurantSearch");
+const searchButton = document.getElementById("searchButton");
+const restaurantCount = document.getElementById("restaurantCount");
+const restaurantMessage = document.getElementById("restaurantMessage");
 
 let allRestaurants = [];
 
@@ -21,6 +23,11 @@ function renderRestaurants(restaurants) {
 
     restaurantList.innerHTML = "";
 
+    if (restaurantCount) {
+        restaurantCount.textContent =
+            `${restaurants.length} restaurant(s) found`;
+    }
+
     if (!Array.isArray(restaurants) || restaurants.length === 0) {
         restaurantList.innerHTML =
             '<div class="empty-state">No restaurants found.</div>';
@@ -32,7 +39,6 @@ function renderRestaurants(restaurants) {
         card.className = "restaurant-card";
 
         const name = restaurant.name || "Restaurant";
-        const image = getRestaurantImage(restaurant);
         const description =
             restaurant.description || "Discover delicious food here.";
 
@@ -45,19 +51,14 @@ function renderRestaurants(restaurants) {
                 : "New";
 
         const isOpen = restaurant.open === true;
+        const image = getRestaurantImage(restaurant);
 
         card.innerHTML = `
-            <img
-                class="restaurant-image"
-                src="${image}"
-                alt="Restaurant"
-            >
+            <img class="restaurant-image" src="${DEFAULT_IMAGE}" alt="Restaurant">
 
             <div class="restaurant-info">
                 <h3 class="restaurant-name"></h3>
-
                 <p class="restaurant-description"></p>
-
                 <p class="restaurant-cuisine"></p>
 
                 <div class="restaurant-meta">
@@ -72,12 +73,17 @@ function renderRestaurants(restaurants) {
         `;
 
         card.querySelector(".restaurant-name").textContent = name;
-        card.querySelector(".restaurant-description").textContent =
-            description;
+        card.querySelector(".restaurant-description").textContent = description;
         card.querySelector(".restaurant-cuisine").textContent = cuisine;
+        card.querySelector(".restaurant-rating").textContent = `⭐ ${rating}`;
 
-        card.querySelector(".restaurant-rating").textContent =
-            `⭐ ${rating}`;
+        const imageElement = card.querySelector(".restaurant-image");
+        imageElement.src = image;
+
+        imageElement.addEventListener("error", function () {
+            this.onerror = null;
+            this.src = DEFAULT_IMAGE;
+        });
 
         const statusElement =
             card.querySelector(".restaurant-status");
@@ -87,14 +93,13 @@ function renderRestaurants(restaurants) {
             isOpen ? "restaurant-open" : "restaurant-closed"
         );
 
-        const imageElement = card.querySelector(".restaurant-image");
-
-        imageElement.addEventListener("error", function () {
-            this.src = DEFAULT_IMAGE;
-        });
-
         card.querySelector(".view-menu-button")
             .addEventListener("click", function () {
+                if (!restaurant.id) {
+                    alert("Restaurant ID not found.");
+                    return;
+                }
+
                 window.location.href =
                     `menu.html?restaurantId=${encodeURIComponent(restaurant.id)}`;
             });
@@ -104,27 +109,41 @@ function renderRestaurants(restaurants) {
 }
 
 async function loadRestaurants() {
-    if (!restaurantList) return;
+    if (!restaurantList) {
+        console.error("Restaurant list element not found.");
+        return;
+    }
 
     restaurantList.innerHTML =
-        '<div class="loading">Loading restaurants...</div>';
+        '<div class="loading-card">Loading restaurants...</div>';
+
+    if (restaurantMessage) {
+        restaurantMessage.textContent = "";
+    }
 
     try {
         const result = await ApiService.get(API.restaurants);
 
         allRestaurants = Array.isArray(result)
             ? result
-            : result.content || result.restaurants || [];
+            : result?.content || result?.restaurants || [];
 
         renderRestaurants(allRestaurants);
 
     } catch (error) {
         console.error("Restaurant API error:", error);
 
+        if (restaurantCount) {
+            restaurantCount.textContent = "Unable to load restaurants";
+        }
+
+        if (restaurantMessage) {
+            restaurantMessage.textContent = error.message;
+        }
+
         restaurantList.innerHTML = `
             <div class="error-state">
                 Unable to load restaurants.
-                Please check your backend connection.
                 <p>${error.message}</p>
             </div>
         `;
@@ -138,12 +157,8 @@ function searchRestaurants() {
 
     const filtered = allRestaurants.filter(restaurant => {
         const name = (restaurant.name || "").toLowerCase();
-
-        const cuisine =
-            (restaurant.cuisineType || "").toLowerCase();
-
-        const description =
-            (restaurant.description || "").toLowerCase();
+        const cuisine = (restaurant.cuisineType || "").toLowerCase();
+        const description = (restaurant.description || "").toLowerCase();
 
         return (
             name.includes(query) ||

@@ -39,6 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     function escapeHTML(value) {
+
         return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
@@ -49,15 +50,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatCurrency(value) {
+
+        const amount = Number(value ?? 0);
+
         return new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
             maximumFractionDigits: 2
-        }).format(Number(value ?? 0));
+        }).format(Number.isFinite(amount) ? amount : 0);
     }
 
     function formatDate(value) {
-        if (!value) return "Date not available";
+
+        if (!value) {
+            return "Date not available";
+        }
 
         const date = new Date(value);
 
@@ -82,38 +89,76 @@ document.addEventListener("DOMContentLoaded", () => {
             return response.content;
         }
 
+        if (Array.isArray(response?.orders)) {
+            return response.orders;
+        }
+
         if (Array.isArray(response?.data?.content)) {
             return response.data.content;
+        }
+
+        if (Array.isArray(response?.data?.orders)) {
+            return response.data.orders;
         }
 
         return [];
     }
 
+    function getOrderId(order) {
+
+        return order?.id ?? order?.orderId ?? "—";
+    }
+
     function getOrderStatus(order) {
-        return String(order?.orderStatus || "")
-            .toUpperCase();
+
+        return String(
+            order?.orderStatus || order?.status || ""
+        ).toUpperCase();
     }
 
     function getCustomerName(order) {
-        return order?.customer?.fullName ||
+
+        return String(
+            order?.customer?.fullName ||
             order?.customer?.name ||
             order?.customer?.email ||
-            "Customer";
+            order?.customerName ||
+            "Customer"
+        );
     }
 
     function getCustomerPhone(order) {
-        return order?.customer?.mobile ||
+
+        return String(
+            order?.customer?.mobile ||
             order?.customer?.phone ||
+            order?.customer?.phoneNumber ||
             order?.deliveryAddress?.mobile ||
             order?.deliveryAddress?.phone ||
-            "Not available";
+            "Not available"
+        );
+    }
+
+    function getCustomerEmail(order) {
+
+        return String(
+            order?.customer?.email ||
+            order?.customerEmail ||
+            "Not available"
+        );
     }
 
     function getAddress(order) {
+
         const address = order?.deliveryAddress;
 
         if (!address) {
             return "Address not available";
+        }
+
+        // Address may be a simple string
+        if (typeof address === "string") {
+            return address;
         }
 
         return [
@@ -121,28 +166,40 @@ document.addEventListener("DOMContentLoaded", () => {
             address.city,
             address.state,
             address.pinCode,
+            address.zipCode,
             address.country
-        ].filter(Boolean).join(", ") ||
-            "Address not available";
+        ]
+            .filter(Boolean)
+            .join(", ") || "Address not available";
     }
 
     function getItems(order) {
+
         return Array.isArray(order?.items)
             ? order.items
             : [];
     }
 
     function getItemName(item) {
-        return item?.food?.name ||
+
+        return String(
+            item?.food?.name ||
             item?.menuItem?.name ||
             item?.foodName ||
-            "Food item";
+            item?.name ||
+            "Food item"
+        );
     }
 
     function getItemPrice(item) {
 
         if (item?.totalPrice != null) {
-            return Number(item.totalPrice);
+            return Number(item.totalPrice) || 0;
+        }
+
+        if (item?.price != null) {
+            return Number(item.price) *
+                Number(item?.quantity || 1);
         }
 
         return Number(item?.food?.price || 0) *
@@ -152,20 +209,70 @@ document.addEventListener("DOMContentLoaded", () => {
     function getItemCount(order) {
 
         if (order?.totalItem != null) {
-            return Number(order.totalItem);
+            return Number(order.totalItem) || 0;
         }
 
         return getItems(order).reduce((total, item) => {
+
             return total + Number(item?.quantity || 1);
+
         }, 0);
     }
 
     function getOrderAmount(order) {
+
         return Number(
             order?.totalAmount ??
             order?.totalPrice ??
             0
-        );
+        ) || 0;
+    }
+
+    function getOrderDate(order) {
+
+        return order?.createdAt ||
+            order?.orderDate ||
+            order?.createdDate ||
+            null;
+    }
+
+    // ==========================================
+    // MESSAGE HANDLING
+    // ==========================================
+
+    function showMessage(message, type = "error") {
+
+        let messageBox =
+            document.getElementById("pageMessage");
+
+        if (!messageBox) {
+
+            messageBox = document.createElement("div");
+            messageBox.id = "pageMessage";
+
+            messageBox.style.cssText = `
+                padding: 12px;
+                margin: 12px 0;
+                border-radius: 8px;
+                font-size: 14px;
+            `;
+
+            const main = document.querySelector("main");
+
+            if (main) {
+                main.prepend(messageBox);
+            } else {
+                document.body.prepend(messageBox);
+            }
+        }
+
+        messageBox.textContent = message;
+
+        messageBox.style.background =
+            type === "success" ? "#dcfce7" : "#fee2e2";
+
+        messageBox.style.color =
+            type === "success" ? "#166534" : "#991b1b";
     }
 
     // ==========================================
@@ -174,14 +281,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateStatistics(orders) {
 
-        totalPendingOrders.textContent = orders.length;
+        if (totalPendingOrders) {
+
+            totalPendingOrders.textContent =
+                orders.length;
+        }
 
         const totalValue = orders.reduce((sum, order) => {
+
             return sum + getOrderAmount(order);
+
         }, 0);
 
-        pendingOrderValue.textContent =
-            formatCurrency(totalValue);
+        if (pendingOrderValue) {
+
+            pendingOrderValue.textContent =
+                formatCurrency(totalValue);
+        }
     }
 
     // ==========================================
@@ -190,7 +306,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderOrders(orders) {
 
+        if (!ordersTableBody) {
+            console.error("ordersTableBody element not found.");
+            return;
+        }
+
         if (!orders.length) {
+
             ordersTableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="empty-message">
@@ -198,18 +320,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
                 </tr>
             `;
+
             return;
         }
 
         ordersTableBody.innerHTML = orders.map(order => {
 
             const status = getOrderStatus(order);
+            const orderId = getOrderId(order);
 
             return `
                 <tr>
 
                     <td class="order-id">
-                        #${escapeHTML(order.id ?? "—")}
+                        #${escapeHTML(orderId)}
                     </td>
 
                     <td class="customer-name">
@@ -217,7 +341,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     <td>
-                        ${escapeHTML(formatDate(order.createdAt))}
+                        ${escapeHTML(formatDate(getOrderDate(order)))}
                     </td>
 
                     <td>
@@ -229,15 +353,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     </td>
 
                     <td>
-                        <span class="status-badge">
-                            ${escapeHTML(status)}
+                        <span class="status-badge ${escapeHTML(status.toLowerCase())}">
+                            ${escapeHTML(status || "UNKNOWN")}
                         </span>
                     </td>
 
                     <td>
                         <button
+                            type="button"
                             class="view-btn"
-                            data-order-id="${escapeHTML(order.id)}">
+                            data-order-id="${escapeHTML(orderId)}">
                             View Details
                         </button>
                     </td>
@@ -255,12 +380,14 @@ document.addEventListener("DOMContentLoaded", () => {
     function applySearch() {
 
         const searchText =
-            searchInput.value.trim().toLowerCase();
+            String(searchInput?.value || "")
+                .trim()
+                .toLowerCase();
 
         const filteredOrders = allPendingOrders.filter(order => {
 
             const orderId =
-                String(order.id ?? "").toLowerCase();
+                String(getOrderId(order)).toLowerCase();
 
             const customer =
                 getCustomerName(order).toLowerCase();
@@ -268,9 +395,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const phone =
                 getCustomerPhone(order).toLowerCase();
 
+            const email =
+                getCustomerEmail(order).toLowerCase();
+
             return orderId.includes(searchText) ||
                 customer.includes(searchText) ||
-                phone.includes(searchText);
+                phone.includes(searchText) ||
+                email.includes(searchText);
         });
 
         renderOrders(filteredOrders);
@@ -282,17 +413,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function showOrderDetails(order) {
 
+        if (!orderDetails || !orderModal) {
+            console.error("Order modal elements not found.");
+            return;
+        }
+
         const customer = order?.customer || {};
         const items = getItems(order);
 
         const itemsHTML = items.length
 
             ? items.map(item => `
+
                 <div class="detail-item">
 
                     <span>
                         ${escapeHTML(getItemName(item))}
-                        × ${escapeHTML(item.quantity ?? 1)}
+                        × ${escapeHTML(item?.quantity ?? 1)}
                     </span>
 
                     <strong>
@@ -300,6 +437,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </strong>
 
                 </div>
+
             `).join("")
 
             : `
@@ -314,13 +452,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <div class="detail-box">
                     <small>Order ID</small>
-                    <strong>#${escapeHTML(order.id)}</strong>
+                    <strong>
+                        #${escapeHTML(getOrderId(order))}
+                    </strong>
                 </div>
 
                 <div class="detail-box">
                     <small>Order Date</small>
                     <strong>
-                        ${escapeHTML(formatDate(order.createdAt))}
+                        ${escapeHTML(formatDate(getOrderDate(order)))}
                     </strong>
                 </div>
 
@@ -334,7 +474,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="detail-box">
                     <small>Customer Email</small>
                     <strong>
-                        ${escapeHTML(customer.email || "Not available")}
+                        ${escapeHTML(getCustomerEmail(order))}
                     </strong>
                 </div>
 
@@ -372,17 +512,37 @@ document.addEventListener("DOMContentLoaded", () => {
                 Ordered Items
             </h3>
 
-            ${itemsHTML}
+            <div class="detail-items">
+                ${itemsHTML}
+            </div>
 
             <div class="detail-total">
+
                 <span>Total Amount</span>
+
                 <span>
                     ${escapeHTML(formatCurrency(getOrderAmount(order)))}
                 </span>
+
             </div>
         `;
 
         orderModal.classList.remove("hidden");
+        orderModal.style.display = "flex";
+    }
+
+    // ==========================================
+    // CLOSE ORDER MODAL
+    // ==========================================
+
+    function closeOrderModal() {
+
+        if (!orderModal) {
+            return;
+        }
+
+        orderModal.classList.add("hidden");
+        orderModal.style.display = "none";
     }
 
     // ==========================================
@@ -390,6 +550,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     async function loadPendingOrders() {
+
+        if (!ordersTableBody) {
+            console.error("ordersTableBody element not found.");
+            return;
+        }
 
         ordersTableBody.innerHTML = `
             <tr>
@@ -399,8 +564,11 @@ document.addEventListener("DOMContentLoaded", () => {
             </tr>
         `;
 
-        refreshBtn.disabled = true;
-        refreshBtn.textContent = "Loading...";
+        if (refreshBtn) {
+
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = "Loading...";
+        }
 
         try {
 
@@ -408,6 +576,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 typeof ApiService === "undefined" ||
                 typeof ApiService.get !== "function"
             ) {
+
                 throw new Error(
                     "ApiService is not available. Check api.js."
                 );
@@ -416,22 +585,37 @@ document.addEventListener("DOMContentLoaded", () => {
             const response =
                 await ApiService.get("/api/admin/orders");
 
+            console.log("Admin Orders API Response:", response);
+
             const orders = getOrderArray(response);
 
-            // PENDING and PLACED orders
-            allPendingOrders = orders.filter(order =>
-                ["PENDING", "PLACED"].includes(
+            // Only PENDING and PLACED orders
+
+            allPendingOrders = orders.filter(order => {
+
+                return ["PENDING", "PLACED"].includes(
                     getOrderStatus(order)
-                )
-            );
+                );
+
+            });
 
             // Newest orders first
+
             allPendingOrders.sort((a, b) => {
-                return new Date(b.createdAt || 0) -
-                    new Date(a.createdAt || 0);
+
+                const dateA = new Date(
+                    getOrderDate(a) || 0
+                ).getTime();
+
+                const dateB = new Date(
+                    getOrderDate(b) || 0
+                ).getTime();
+
+                return dateB - dateA;
             });
 
             updateStatistics(allPendingOrders);
+
             applySearch();
 
         } catch (error) {
@@ -441,22 +625,32 @@ document.addEventListener("DOMContentLoaded", () => {
                 error
             );
 
+            allPendingOrders = [];
+
+            updateStatistics([]);
+
             ordersTableBody.innerHTML = `
                 <tr>
                     <td colspan="7" class="empty-message">
                         Unable to load pending orders.
                         <br><br>
-                        ${escapeHTML(error.message || "Please try again.")}
+                        ${escapeHTML(error?.message || "Please try again.")}
                     </td>
                 </tr>
             `;
 
-            updateStatistics([]);
+            showMessage(
+                error?.message ||
+                "Pending orders load karte waqt error aaya."
+            );
 
         } finally {
 
-            refreshBtn.disabled = false;
-            refreshBtn.textContent = "Refresh Orders";
+            if (refreshBtn) {
+
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = "Refresh Orders";
+            }
         }
     }
 
@@ -464,55 +658,103 @@ document.addEventListener("DOMContentLoaded", () => {
     // EVENT LISTENERS
     // ==========================================
 
-    searchInput.addEventListener("input", applySearch);
+    // Search orders
 
-    refreshBtn.addEventListener(
-        "click",
-        loadPendingOrders
-    );
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            "input",
+            applySearch
+        );
+    }
+
+    // Refresh orders
+
+    if (refreshBtn) {
+
+        refreshBtn.addEventListener(
+            "click",
+            loadPendingOrders
+        );
+    }
 
     // View order details
-    ordersTableBody.addEventListener("click", event => {
 
-        const button = event.target.closest("[data-order-id]");
+    if (ordersTableBody) {
 
-        if (!button) return;
+        ordersTableBody.addEventListener("click", event => {
 
-        const order = allPendingOrders.find(item =>
-            String(item.id) === button.dataset.orderId
+            const button =
+                event.target.closest("[data-order-id]");
+
+            if (!button) {
+                return;
+            }
+
+            const selectedOrderId =
+                button.dataset.orderId;
+
+            const order = allPendingOrders.find(item => {
+
+                return String(getOrderId(item)) ===
+                    String(selectedOrderId);
+
+            });
+
+            if (order) {
+                showOrderDetails(order);
+            }
+        });
+    }
+
+    // Close modal button
+
+    if (closeModalBtn) {
+
+        closeModalBtn.addEventListener(
+            "click",
+            closeOrderModal
         );
+    }
 
-        if (order) {
-            showOrderDetails(order);
-        }
-    });
+    // Close modal on outside click
 
-    // Close modal
-    closeModalBtn.addEventListener("click", () => {
-        orderModal.classList.add("hidden");
-    });
+    if (orderModal) {
 
-    orderModal.addEventListener("click", event => {
+        orderModal.addEventListener("click", event => {
 
-        if (event.target === orderModal) {
-            orderModal.classList.add("hidden");
-        }
-    });
+            if (event.target === orderModal) {
+                closeOrderModal();
+            }
+        });
+    }
+
+    // Close modal using Escape key
 
     document.addEventListener("keydown", event => {
 
         if (event.key === "Escape") {
-            orderModal.classList.add("hidden");
+            closeOrderModal();
         }
     });
 
     // Logout
-    logoutBtn.addEventListener("click", () => {
 
-        ApiService.clearToken();
+    if (logoutBtn) {
 
-        window.location.href = "../login.html";
-    });
+        logoutBtn.addEventListener("click", () => {
+
+            if (
+                typeof ApiService !== "undefined" &&
+                typeof ApiService.clearToken === "function"
+            ) {
+
+                ApiService.clearToken();
+            }
+
+            window.location.href = "../login.html";
+        });
+    }
 
     // ==========================================
     // INITIAL LOAD

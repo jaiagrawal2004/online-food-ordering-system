@@ -26,11 +26,7 @@
 
     <div class="checkout-layout">
 
-        <!-- LEFT SECTION -->
-
         <section class="checkout-left">
-
-            <!-- DELIVERY ADDRESS -->
 
             <div class="checkout-card">
                 <div class="checkout-card-heading">
@@ -47,43 +43,58 @@
 
                         <div class="checkout-field">
                             <label for="fullName">Full Name *</label>
-                            <input type="text" id="fullName" placeholder="Enter your name" required>
+                            <input type="text" id="fullName"
+                                   placeholder="Enter your name" required>
                         </div>
 
                         <div class="checkout-field">
                             <label for="phone">Mobile Number *</label>
-                            <input type="tel" id="phone" maxlength="10" pattern="[0-9]{10}"
+                            <input type="tel" id="phone" maxlength="10"
+                                   pattern="[0-9]{10}"
                                    placeholder="10-digit mobile number" required>
                         </div>
 
                         <div class="checkout-field full-width">
                             <label for="address">Full Address *</label>
                             <textarea id="address" rows="3"
-                                      placeholder="House number, street, area..." required></textarea>
+                                      placeholder="House number, street, area..."
+                                      required></textarea>
                         </div>
 
                         <div class="checkout-field">
                             <label for="city">City *</label>
-                            <input type="text" id="city" placeholder="City" required>
+                            <input type="text" id="city"
+                                   placeholder="City" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="state">State *</label>
+                            <input type="text" id="state"
+                                   placeholder="State" required>
                         </div>
 
                         <div class="checkout-field">
                             <label for="pincode">PIN Code *</label>
-                            <input type="text" id="pincode" maxlength="6"
-                                   pattern="[0-9]{6}" placeholder="6-digit PIN code" required>
+                            <input type="text" id="pincode"
+                                   maxlength="6" pattern="[0-9]{6}"
+                                   placeholder="6-digit PIN code" required>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="country">Country *</label>
+                            <input type="text" id="country"
+                                   value="India" required>
                         </div>
 
                         <div class="checkout-field full-width">
                             <label for="landmark">Landmark (Optional)</label>
-                            <input type="text" id="landmark" placeholder="Nearby landmark">
+                            <input type="text" id="landmark"
+                                   placeholder="Nearby landmark">
                         </div>
 
                     </div>
-
                 </form>
             </div>
-
-            <!-- PAYMENT METHOD -->
 
             <div class="checkout-card">
 
@@ -98,7 +109,8 @@
                 <div class="payment-options">
 
                     <label class="payment-option">
-                        <input type="radio" name="paymentMethod" value="COD" checked>
+                        <input type="radio" name="paymentMethod"
+                               value="COD" checked>
                         <span class="payment-icon">💵</span>
                         <span class="payment-info">
                             <strong>Cash on Delivery</strong>
@@ -107,7 +119,8 @@
                     </label>
 
                     <label class="payment-option">
-                        <input type="radio" name="paymentMethod" value="ONLINE">
+                        <input type="radio" name="paymentMethod"
+                               value="RAZORPAY">
                         <span class="payment-icon">💳</span>
                         <span class="payment-info">
                             <strong>Online Payment</strong>
@@ -118,12 +131,10 @@
                 </div>
 
                 <p class="payment-note" id="paymentNote">
-                    Cash on Delivery availability will be confirmed by the backend.
+                    Pay cash when your order arrives.
                 </p>
 
             </div>
-
-            <!-- ORDER NOTE -->
 
             <div class="checkout-card">
 
@@ -138,11 +149,14 @@
                 <textarea id="orderNote" rows="3"
                           placeholder="Any special instructions for your order?"></textarea>
 
+                <p class="payment-note">
+                    Note: Phone, landmark and order instructions are not
+                    currently supported by your backend order request.
+                </p>
+
             </div>
 
         </section>
-
-        <!-- RIGHT SECTION -->
 
         <aside class="checkout-right">
 
@@ -183,7 +197,8 @@
                     <strong id="grandTotal">₹0.00</strong>
                 </div>
 
-                <button type="button" id="placeOrderButton" class="place-order-button">
+                <button type="button" id="placeOrderButton"
+                        class="place-order-button">
                     Place Order →
                 </button>
 
@@ -191,7 +206,8 @@
                     By placing your order, you agree to our Terms and Conditions.
                 </p>
 
-                <div id="checkoutMessage" class="checkout-message" role="status"></div>
+                <div id="checkoutMessage"
+                     class="checkout-message" role="status"></div>
 
             </div>
 
