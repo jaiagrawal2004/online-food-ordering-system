@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.jai.Exception.CartException;
@@ -46,7 +47,8 @@ public class CartServiceImplementation implements CartService {
             String jwt)
             throws UserException, FoodException, CartException, CartItemException {
 
-        if (req == null || req.getMenuItemId() == null
+        if (req == null
+                || req.getMenuItemId() == null
                 || req.getQuantity() <= 0) {
 
             throw new CartItemException(
@@ -59,26 +61,56 @@ public class CartServiceImplementation implements CartService {
                 .orElseThrow(() -> new FoodException(
                         "Food not found with id " + req.getMenuItemId()));
 
+        if (food.getPrice() == null || food.getPrice() <= 0) {
+            throw new CartItemException("Invalid food price");
+        }
+
         Cart cart = getOrCreateCart(user);
 
         if (cart.getItems() == null) {
             cart.setItems(new ArrayList<>());
         }
 
-        // Check if food already exists
+        List<String> requestedIngredients =
+                req.getIngredients() != null
+                        ? new ArrayList<>(req.getIngredients())
+                        : new ArrayList<>();
+
+        // Merge only when food AND ingredients match
         for (CartItem item : cart.getItems()) {
 
+            List<String> existingIngredients =
+                    item.getIngredients() != null
+                            ? item.getIngredients()
+                            : new ArrayList<>();
+
             if (item.getFood() != null
-                    && item.getFood().getId().equals(food.getId())) {
+                    && item.getFood().getId().equals(food.getId())
+                    && existingIngredients.equals(requestedIngredients)) {
 
-                item.setQuantity(
-                        item.getQuantity() + req.getQuantity());
+                int updatedQuantity;
 
-                item.setTotalPrice(
-                        food.getPrice() * item.getQuantity());
+                try {
+                    updatedQuantity = Math.addExact(
+                            item.getQuantity(), req.getQuantity());
+                } catch (ArithmeticException e) {
+                    throw new CartItemException(
+                            "Cart quantity is too large");
+                }
+
+                item.setQuantity(updatedQuantity);
+
+                try {
+                    item.setTotalPrice(
+                            Math.multiplyExact(
+                                    food.getPrice(),
+                                    (long) updatedQuantity));
+                } catch (ArithmeticException e) {
+                    throw new CartItemException(
+                            "Cart item amount is too large");
+                }
 
                 updateCartTotal(cart);
-
                 cartRepository.save(cart);
 
                 return item;
@@ -91,14 +123,17 @@ public class CartServiceImplementation implements CartService {
         newItem.setCart(cart);
         newItem.setFood(food);
         newItem.setQuantity(req.getQuantity());
+        newItem.setIngredients(requestedIngredients);
 
-        newItem.setIngredients(
-                req.getIngredients() != null
-                        ? req.getIngredients()
-                        : new ArrayList<>());
-
-        newItem.setTotalPrice(
-                food.getPrice() * req.getQuantity());
+        try {
+            newItem.setTotalPrice(
+                    Math.multiplyExact(
+                            food.getPrice(),
+                            (long) req.getQuantity()));
+        } catch (ArithmeticException e) {
+            throw new CartItemException(
+                    "Cart item amount is too large");
+        }
 
         cart.getItems().add(newItem);
 
@@ -146,10 +181,22 @@ public class CartServiceImplementation implements CartService {
                 .orElseThrow(() -> new CartItemException(
                         "Cart item not found with id " + cartItemId));
 
-        item.setQuantity(quantity);
+        if (item.getFood() == null || item.getCart() == null) {
+            throw new CartItemException(
+                    "Invalid cart item");
+        }
 
-        item.setTotalPrice(
-                item.getFood().getPrice() * quantity);
+        try {
+            item.setTotalPrice(
+                    Math.multiplyExact(
+                            item.getFood().getPrice(),
+                            (long) quantity));
+        } catch (ArithmeticException e) {
+            throw new CartItemException(
+                    "Cart item amount is too large");
+        }
+
+        item.setQuantity(quantity);
 
         Cart cart = item.getCart();
 
@@ -168,6 +215,10 @@ public class CartServiceImplementation implements CartService {
             Long cartItemId,
             String jwt)
             throws UserException, CartException, CartItemException {
+
+        if (cartItemId == null) {
+            throw new CartItemException("Invalid cart item ID");
+        }
 
         User user = userService.findUserProfileByJwt(jwt);
 
@@ -204,12 +255,21 @@ public class CartServiceImplementation implements CartService {
 
         long total = 0L;
 
-        for (CartItem item : cart.getItems()) {
+        try {
+            for (CartItem item : cart.getItems()) {
 
-            if (item.getFood() != null) {
-                total += item.getFood().getPrice()
-                        * item.getQuantity();
+                if (item.getFood() != null) {
+
+                    long itemTotal = Math.multiplyExact(
+                            item.getFood().getPrice(),
+                            (long) item.getQuantity());
+
+                    total = Math.addExact(total, itemTotal);
+                }
             }
+        } catch (ArithmeticException e) {
+            throw new UserException(
+                    "Cart total amount is too large");
         }
 
         return total;
@@ -225,12 +285,21 @@ public class CartServiceImplementation implements CartService {
 
         long total = 0L;
 
-        for (CartItem item : cart.getItems()) {
+        try {
+            for (CartItem item : cart.getItems()) {
 
-            if (item.getFood() != null) {
-                total += item.getFood().getPrice()
-                        * item.getQuantity();
+                if (item.getFood() != null) {
+
+                    long itemTotal = Math.multiplyExact(
+                            item.getFood().getPrice(),
+                            (long) item.getQuantity());
+
+                    total = Math.addExact(total, itemTotal);
+                }
             }
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException(
+                    "Cart total amount is too large", e);
         }
 
         cart.setTotal(total);
@@ -266,7 +335,10 @@ public class CartServiceImplementation implements CartService {
 
         Cart cart = findCartByUserId(userId);
 
-        cart.getItems().clear();
+        if (cart.getItems() != null) {
+            cart.getItems().clear();
+        }
+
         cart.setTotal(0L);
 
         return cartRepository.save(cart);
@@ -275,17 +347,25 @@ public class CartServiceImplementation implements CartService {
     // ================= REMOVE CHECKOUT ITEMS =================
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void removeCheckoutItems(
             Long userId,
             List<Long> cartItemIds)
             throws CartException, UserException {
+
+        if (userId == null) {
+            throw new CartException("Invalid user ID");
+        }
 
         if (cartItemIds == null || cartItemIds.isEmpty()) {
             return;
         }
 
         Cart cart = findCartByUserId(userId);
+
+        if (cart.getItems() == null) {
+            return;
+        }
 
         cart.getItems().removeIf(
                 item -> cartItemIds.contains(item.getId()));

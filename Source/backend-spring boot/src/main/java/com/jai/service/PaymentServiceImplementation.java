@@ -1,3 +1,4 @@
+
 package com.jai.service;
 
 import java.util.ArrayList;
@@ -8,8 +9,9 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import com.jai.Exception.CartException;
 import com.jai.Exception.OrderException;
 import com.jai.Exception.UserException;
 import com.jai.model.Order;
@@ -72,7 +74,7 @@ public class PaymentServiceImplementation implements PaymentService {
             long amountInPaise =
                     Math.multiplyExact(order.getTotalAmount(), 100L);
 
-            // Reuse pending Razorpay order if amount is unchanged
+            // Reuse existing pending Razorpay order
             if (payment != null
                     && "RAZORPAY".equalsIgnoreCase(payment.getPaymentMethod())
                     && "PENDING".equalsIgnoreCase(payment.getPaymentStatus())
@@ -122,7 +124,7 @@ public class PaymentServiceImplementation implements PaymentService {
             throw e;
         } catch (Exception e) {
             throw new OrderException(
-                    "Unable to create Razorpay order: " + e.getMessage());
+                    "Unable to create Razorpay order. Please try again.");
         }
     }
 
@@ -191,11 +193,13 @@ public class PaymentServiceImplementation implements PaymentService {
             throw new OrderException("Invalid customer");
         }
 
-        Order order = orderRepository.findById(request.getOrderId())
+        // Lock order first
+        Order order = orderRepository
+                .findByIdForUpdate(request.getOrderId())
                 .orElseThrow(() ->
                         new OrderException("Order not found"));
 
-        // Check order ownership
+        // Verify order ownership
         if (order.getCustomer() == null
                 || !user.getId().equals(order.getCustomer().getId())) {
 
@@ -203,11 +207,13 @@ public class PaymentServiceImplementation implements PaymentService {
                     "You are not authorized to verify this order");
         }
 
+        // Lock payment row
         Payment payment = paymentRepository
-                .findByOrderId(order.getId())
+                .findByOrderIdForUpdate(order.getId())
                 .orElseThrow(() ->
                         new OrderException("Payment record not found"));
 
+        // Validate payment method and Razorpay order ID
         if (!"RAZORPAY".equalsIgnoreCase(payment.getPaymentMethod())
                 || !request.getRazorpayOrderId()
                         .equals(payment.getRazorpayOrderId())) {
@@ -215,8 +221,17 @@ public class PaymentServiceImplementation implements PaymentService {
             throw new OrderException("Invalid Razorpay order");
         }
 
-        // Already paid: idempotent response
+        // Already paid: verify the same payment ID is being retried
         if ("PAID".equalsIgnoreCase(payment.getPaymentStatus())) {
+
+            if (payment.getRazorpayPaymentId() == null
+                    || !payment.getRazorpayPaymentId()
+                            .equals(request.getRazorpayPaymentId())) {
+
+                throw new OrderException(
+                        "Payment has already been completed with another payment ID");
+            }
+
             return buildResponse(order, payment);
         }
 
@@ -235,7 +250,7 @@ public class PaymentServiceImplementation implements PaymentService {
         }
 
         try {
-            // Verify signature
+            // Verify Razorpay signature
             String payload = request.getRazorpayOrderId()
                     + "|" + request.getRazorpayPaymentId();
 
@@ -248,7 +263,7 @@ public class PaymentServiceImplementation implements PaymentService {
                 throw new OrderException("Invalid Razorpay signature");
             }
 
-            // Verify directly with Razorpay
+            // Verify payment directly with Razorpay
             RazorpayClient razorpayClient =
                     new RazorpayClient(razorpayKeyId, razorpayKeySecret);
 
@@ -264,7 +279,7 @@ public class PaymentServiceImplementation implements PaymentService {
 
             if (!(amountObject instanceof Number)) {
                 throw new OrderException(
-                        "Invalid payment amount from Razorpay");
+                        "Invalid payment amount received from Razorpay");
             }
 
             long fetchedAmount =
@@ -279,7 +294,7 @@ public class PaymentServiceImplementation implements PaymentService {
                     || !"captured".equalsIgnoreCase(fetchedStatus)) {
 
                 throw new OrderException(
-                        "Payment is not captured or details do not match");
+                        "Payment is not captured or payment details do not match");
             }
 
             // Save verified payment
@@ -300,7 +315,7 @@ public class PaymentServiceImplementation implements PaymentService {
 
             Order savedOrder = orderRepository.save(order);
 
-            // Collect only original checkout cart item IDs
+            // Collect original checkout cart item IDs
             List<Long> checkoutCartItemIds = new ArrayList<>();
 
             if (savedOrder.getItems() != null) {
@@ -311,22 +326,42 @@ public class PaymentServiceImplementation implements PaymentService {
                 }
             }
 
-            // Remove only checkout items, preserve newer cart items
+            // Run cart cleanup only after payment transaction commits
             if (!checkoutCartItemIds.isEmpty()) {
-                cartService.removeCheckoutItems(
-                        user.getId(), checkoutCartItemIds);
+
+                List<Long> itemIdsToRemove =
+                        new ArrayList<>(checkoutCartItemIds);
+
+                Long customerId = user.getId();
+
+                TransactionSynchronizationManager
+                        .registerSynchronization(
+                                new TransactionSynchronization() {
+
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            cartService.removeCheckoutItems(
+                                    customerId,
+                                    itemIdsToRemove);
+                        } catch (Exception e) {
+                            // Payment remains PAID.
+                            // Cart cleanup can be retried separately.
+                            System.err.println(
+                                    "Cart cleanup failed after payment commit. "
+                                    + "Order ID: " + savedOrder.getId());
+                        }
+                    }
+                });
             }
 
             return buildResponse(savedOrder, savedPayment);
 
         } catch (OrderException e) {
             throw e;
-        } catch (CartException e) {
-            throw new OrderException(
-                    "Payment verified but cart update failed: " + e.getMessage());
         } catch (Exception e) {
             throw new OrderException(
-                    "Payment verification failed: " + e.getMessage());
+                    "Payment verification failed. Please contact support if money was deducted.");
         }
     }
 
@@ -356,7 +391,7 @@ public class PaymentServiceImplementation implements PaymentService {
         return value == null || value.isBlank();
     }
 
-    // BUILD RESPONSE
+    // BUILD PAYMENT RESPONSE
     private PaymentResponse buildResponse(
             Order order,
             Payment payment) throws OrderException {
