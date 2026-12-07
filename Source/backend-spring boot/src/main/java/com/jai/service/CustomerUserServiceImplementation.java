@@ -1,3 +1,4 @@
+
 package com.jai.service;
 
 import java.util.ArrayList;
@@ -16,36 +17,49 @@ import com.jai.repository.UserRepository;
 
 @Service
 public class CustomerUserServiceImplementation implements UserDetailsService {
-	
-	private UserRepository userRepository;
-	
-	public CustomerUserServiceImplementation(UserRepository userRepository) {
-		this.userRepository=userRepository;
-	}
 
-	@Override
-	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    private final UserRepository userRepository;
 
-		
-		User user = userRepository.findByEmail(username);
-		
-		if(user==null) {
+    public CustomerUserServiceImplementation(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
-			throw new UsernameNotFoundException("user not found with email  - "+username);
-		}
-		
-		USER_ROLE role=user.getRole();
-		
-		if(role==null) role=USER_ROLE.ROLE_CUSTOMER;
-		
-		System.out.println("role  ---- "+role);
-		
-		List<GrantedAuthority> authorities=new ArrayList<>();
-		
-		authorities.add(new SimpleGrantedAuthority(role.toString()));
-		
-		return new org.springframework.security.core.userdetails.User(
-				user.getEmail(),user.getPassword(),authorities);
-	}
+    @Override
+    public UserDetails loadUserByUsername(String username)
+            throws UsernameNotFoundException {
 
+        if (username == null || username.isBlank()) {
+            throw new UsernameNotFoundException("Email is required");
+        }
+
+        String email = username.trim().toLowerCase();
+
+        User user = userRepository.findByEmail(email);
+
+        if (user == null) {
+            throw new UsernameNotFoundException(
+                    "User not found with email: " + email
+            );
+        }
+
+        USER_ROLE role = user.getRole();
+
+        if (role == null) {
+            throw new UsernameNotFoundException(
+                    "User role is not assigned: " + email
+            );
+        }
+
+        List<GrantedAuthority> authorities = new ArrayList<>();
+
+        authorities.add(
+                new SimpleGrantedAuthority(role.name())
+        );
+
+        return new org.springframework.security.core.userdetails.User(
+                user.getEmail(),
+                user.getPassword(),
+                authorities
+        );
+    }
 }

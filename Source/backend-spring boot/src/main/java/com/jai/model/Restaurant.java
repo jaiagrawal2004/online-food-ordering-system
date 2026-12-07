@@ -1,10 +1,9 @@
+
 package com.jai.model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -18,14 +17,24 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Data
+@ToString
+@EqualsAndHashCode
 public class Restaurant {
 
     @Id
@@ -33,6 +42,10 @@ public class Restaurant {
     private Long id;
 
     @OneToOne
+    @JoinColumn(name = "owner_id")
+    @JsonIgnoreProperties({"password", "orders", "addresses", "favorites"})
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private User owner;
 
     private String name;
@@ -43,6 +56,8 @@ public class Restaurant {
 
     @ManyToOne
     @JoinColumn(name = "address_id")
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Address address;
 
     @Embedded
@@ -56,6 +71,8 @@ public class Restaurant {
         cascade = CascadeType.ALL,
         orphanRemoval = true
     )
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Review> reviews = new ArrayList<>();
 
     @JsonIgnore
@@ -64,6 +81,8 @@ public class Restaurant {
         cascade = CascadeType.ALL,
         orphanRemoval = true
     )
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Order> orders = new ArrayList<>();
 
     private int numRating;
@@ -81,5 +100,7 @@ public class Restaurant {
         mappedBy = "restaurant",
         cascade = CascadeType.ALL
     )
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private List<Food> foods = new ArrayList<>();
 }

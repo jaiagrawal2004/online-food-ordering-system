@@ -1,6 +1,8 @@
 
 package com.jai.service;
 
+import java.util.ArrayList;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,9 +28,17 @@ public class OrderItemServiceImplementation implements OrderItemService {
         OrderItem newOrderItem = new OrderItem();
 
         newOrderItem.setFood(orderItem.getFood());
+
         newOrderItem.setQuantity(orderItem.getQuantity());
+
         newOrderItem.setTotalPrice(orderItem.getTotalPrice());
-        newOrderItem.setIngredients(orderItem.getIngredients());
+
+        newOrderItem.setIngredients(
+                orderItem.getIngredients() == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(orderItem.getIngredients())
+        );
+
         newOrderItem.setCartItemId(orderItem.getCartItemId());
 
         return orderItemRepository.save(newOrderItem);

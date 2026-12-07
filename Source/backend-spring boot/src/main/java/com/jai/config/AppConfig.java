@@ -78,6 +78,10 @@ public class AppConfig {
                         "ROLE_ADMIN"
                     )
 
+                // Delivery Partner APIs
+                .requestMatchers("/api/delivery/**")
+                    .hasAuthority("ROLE_DELIVERY_PARTNER")
+
                 // All remaining APIs require authentication
                 .anyRequest().authenticated()
             )

@@ -272,6 +272,17 @@ public class OrderServiceImplementation implements OrderService {
                     "Paid order cannot be deleted directly");
         }
 
+        if ("ASSIGNED".equalsIgnoreCase(order.getOrderStatus())
+                || "PICKED_UP".equalsIgnoreCase(order.getOrderStatus())
+                || "OUT_FOR_DELIVERY".equalsIgnoreCase(
+                        order.getOrderStatus())
+                || "DELIVERED".equalsIgnoreCase(
+                        order.getOrderStatus())) {
+
+            throw new OrderException(
+                    "Order cannot be cancelled after delivery assignment");
+        }
+
         orderRepository.delete(order);
     }
 
@@ -342,21 +353,35 @@ public class OrderServiceImplementation implements OrderService {
     public Order updateOrder(Long orderId, String orderStatus)
             throws OrderException {
 
-        Order order = findOrderById(orderId);
-
         if (orderStatus == null || orderStatus.isBlank()) {
             throw new OrderException("Order status is required");
         }
 
+        Order order = findOrderById(orderId);
+
         String status = orderStatus.trim().toUpperCase();
 
+        // Restaurant/Admin managed statuses
         if (status.equals("PLACED")
                 || status.equals("PENDING")
                 || status.equals("CONFIRMED")
                 || status.equals("REJECTED")
-                || status.equals("OUT_FOR_DELIVERY")
-                || status.equals("DELIVERED")
+                || status.equals("PREPARING")
+                || status.equals("READY_FOR_PICKUP")
                 || status.equals("COMPLETED")) {
+
+            String currentStatus = order.getOrderStatus();
+
+            // Prevent restaurant from changing delivery-managed orders
+            if ("ASSIGNED".equalsIgnoreCase(currentStatus)
+                    || "PICKED_UP".equalsIgnoreCase(currentStatus)
+                    || "OUT_FOR_DELIVERY".equalsIgnoreCase(currentStatus)
+                    || "DELIVERED".equalsIgnoreCase(currentStatus)) {
+
+                throw new OrderException(
+                        "Order is already assigned to delivery. "
+                        + "Delivery status must be updated by the delivery partner.");
+            }
 
             order.setOrderStatus(status);
 
@@ -369,6 +394,8 @@ public class OrderServiceImplementation implements OrderService {
         }
 
         throw new OrderException(
-                "Please select a valid order status");
+                "Invalid status. Allowed statuses: "
+                + "PLACED, PENDING, CONFIRMED, REJECTED, "
+                + "PREPARING, READY_FOR_PICKUP, COMPLETED");
     }
 }
