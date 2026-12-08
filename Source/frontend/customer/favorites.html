@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Favorites | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/favorites.css">
+</head>
+<body>
+
+<header class="customer-navbar">
+    <a href="../index.html" class="brand-logo">
+        Foodie<span>Hub</span>
+    </a>
+
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="restaurants.html">Restaurants</a>
+        <a href="cart.html">Cart</a>
+        <a href="orders.html">My Orders</a>
+        <a href="favorites.html" class="active">Favorites</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="../login.html" class="login-link" id="loginLink">Login</a>
+        <button type="button" class="logout-button" id="logoutButton" hidden>
+            Logout
+        </button>
+    </div>
+</header>
+
+<main class="favorites-container">
+
+    <section class="favorites-hero">
+        <div>
+            <p class="favorites-eyebrow">YOUR PERSONAL COLLECTION</p>
+            <h1>Your Favorite Restaurants ❤️</h1>
+            <p>
+                All the restaurants you love, together in one place.
+            </p>
+        </div>
+    </section>
+
+    <section class="favorites-heading">
+        <div>
+            <h2>My Favorites</h2>
+            <p id="favoritesCount">Loading your favorites...</p>
+        </div>
+
+        <button type="button" id="refreshFavorites" class="refresh-button">
+            ↻ Refresh
+        </button>
+    </section>
+
+    <div id="favoritesMessage" class="favorites-message" role="status"></div>
+
+    <section id="favoritesList" class="favorites-grid">
+        <div class="favorites-loading">Loading favorites...</div>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <h2>FoodieHub</h2>
+    <p>Good food. Good mood. Delivered to your door.</p>
+    <p>© 2026 FoodieHub. All rights reserved.</p>
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/favorites.js"></script>
+
+</body>
+</html>
