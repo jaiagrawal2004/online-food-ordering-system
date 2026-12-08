@@ -320,3 +320,184 @@
         min-width: 130px;
     }
 }
+/* Favorites navbar fix */
+.navbar {
+    background: #fff;
+    border-bottom: 1px solid #eee7df;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #343b48;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nav-links a.active,
+.nav-links a:hover {
+    color: #d27b48;
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+}
+
+.logout-button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #d27b48;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 650px) {
+    .nav-container {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 15px 0;
+    }
+
+    .nav-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+/* ==========================================
+   FAVORITES PAGE NAVBAR FIX
+========================================== */
+
+.customer-navbar {
+    width: 100%;
+    min-height: 75px;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: #ffffff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+    box-sizing: border-box;
+}
+
+.brand-logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: #252f43;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.brand-logo span {
+    color: #b58a63;
+}
+
+.customer-navbar nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.customer-navbar nav a {
+    color: #30394a;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.customer-navbar nav a:hover,
+.customer-navbar nav a.active {
+    color: #b58a63;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-link {
+    color: #30394a;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.logout-button {
+    border: none;
+    padding: 12px 25px;
+    border-radius: 9px;
+    background: #b58a63;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ==========================================
+   FAVORITES PAGE FOOTER FIX
+========================================== */
+
+.customer-footer {
+    width: 100%;
+    margin-top: 65px;
+    padding: 35px 20px;
+    background: #252f43;
+    color: #ffffff;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.customer-footer h2 {
+    margin: 0 0 12px;
+    font-size: 27px;
+}
+
+.customer-footer p {
+    margin: 8px 0;
+    color: #e2e2e2;
+    font-size: 14px;
+}
+
+/* ==========================================
+   RESPONSIVE NAVBAR
+========================================== */
+
+@media (max-width: 768px) {
+    .customer-navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .customer-navbar nav {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .favorites-container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}

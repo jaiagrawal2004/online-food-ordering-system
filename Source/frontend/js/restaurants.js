@@ -6,9 +6,14 @@ const restaurantCount = document.getElementById("restaurantCount");
 const restaurantMessage = document.getElementById("restaurantMessage");
 
 let allRestaurants = [];
+let favoriteRestaurantIds = new Set();
 
 const DEFAULT_IMAGE =
     "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700";
+
+// ==========================================
+// HELPERS
+// ==========================================
 
 function getRestaurantImage(restaurant) {
     if (Array.isArray(restaurant.images) && restaurant.images.length > 0) {
@@ -17,6 +22,50 @@ function getRestaurantImage(restaurant) {
 
     return restaurant.image || restaurant.imageUrl || DEFAULT_IMAGE;
 }
+
+function getRestaurantId(restaurant) {
+    return restaurant.id ?? restaurant.restaurantId ?? null;
+}
+
+function getFavoriteIdsFromProfile(profile) {
+    const user = profile?.user || profile?.data || profile;
+
+    if (!Array.isArray(user?.favorites)) {
+        return [];
+    }
+
+    return user.favorites
+        .map(favorite => favorite.id)
+        .filter(id => id !== null && id !== undefined)
+        .map(String);
+}
+
+// ==========================================
+// LOAD CUSTOMER FAVORITES
+// ==========================================
+
+async function loadCustomerFavorites() {
+    favoriteRestaurantIds.clear();
+
+    if (!ApiService.getToken()) {
+        return;
+    }
+
+    try {
+        const profile = await ApiService.get("/api/users/profile");
+
+        const ids = getFavoriteIdsFromProfile(profile);
+
+        favoriteRestaurantIds = new Set(ids);
+
+    } catch (error) {
+        console.error("Unable to load customer favorites:", error);
+    }
+}
+
+// ==========================================
+// RENDER RESTAURANTS
+// ==========================================
 
 function renderRestaurants(restaurants) {
     if (!restaurantList) return;
@@ -38,6 +87,8 @@ function renderRestaurants(restaurants) {
         const card = document.createElement("article");
         card.className = "restaurant-card";
 
+        const restaurantId = getRestaurantId(restaurant);
+
         const name = restaurant.name || "Restaurant";
         const description =
             restaurant.description || "Discover delicious food here.";
@@ -53,6 +104,7 @@ function renderRestaurants(restaurants) {
         const isOpen = restaurant.open === true;
         const image = getRestaurantImage(restaurant);
 
+        // Card HTML
         card.innerHTML = `
             <img class="restaurant-image" src="${DEFAULT_IMAGE}" alt="Restaurant">
 
@@ -66,47 +118,162 @@ function renderRestaurants(restaurants) {
                     <span class="restaurant-status"></span>
                 </div>
 
-                <button class="view-menu-button" type="button">
-                    View Menu →
-                </button>
+                <div class="restaurant-actions">
+                    <button class="view-menu-button" type="button">
+                        View Menu →
+                    </button>
+
+                    <button class="favorite-toggle-button" type="button">
+                        ♥ Add Favorite
+                    </button>
+                </div>
             </div>
         `;
 
+        // Restaurant details
         card.querySelector(".restaurant-name").textContent = name;
         card.querySelector(".restaurant-description").textContent = description;
         card.querySelector(".restaurant-cuisine").textContent = cuisine;
         card.querySelector(".restaurant-rating").textContent = `⭐ ${rating}`;
 
+        // Image
         const imageElement = card.querySelector(".restaurant-image");
         imageElement.src = image;
+        imageElement.alt = name;
 
         imageElement.addEventListener("error", function () {
             this.onerror = null;
             this.src = DEFAULT_IMAGE;
         });
 
-        const statusElement =
-            card.querySelector(".restaurant-status");
+        // Open / Closed
+        const statusElement = card.querySelector(".restaurant-status");
 
         statusElement.textContent = isOpen ? "Open" : "Closed";
+
         statusElement.classList.add(
             isOpen ? "restaurant-open" : "restaurant-closed"
         );
 
+        // View Menu
         card.querySelector(".view-menu-button")
             .addEventListener("click", function () {
-                if (!restaurant.id) {
+
+                if (restaurantId === null || restaurantId === undefined) {
                     alert("Restaurant ID not found.");
                     return;
                 }
 
                 window.location.href =
-                    `menu.html?restaurantId=${encodeURIComponent(restaurant.id)}`;
+                    `menu.html?restaurantId=${encodeURIComponent(restaurantId)}`;
             });
+
+        // Favorite button
+        const favoriteButton =
+            card.querySelector(".favorite-toggle-button");
+
+        updateFavoriteButton(favoriteButton, restaurantId);
+
+        favoriteButton.addEventListener("click", function () {
+            toggleFavorite(restaurantId, favoriteButton);
+        });
 
         restaurantList.appendChild(card);
     });
 }
+
+// ==========================================
+// UPDATE FAVORITE BUTTON
+// ==========================================
+
+function updateFavoriteButton(button, restaurantId) {
+    if (!button) return;
+
+    const isFavorite =
+        restaurantId !== null &&
+        restaurantId !== undefined &&
+        favoriteRestaurantIds.has(String(restaurantId));
+
+    button.textContent = isFavorite
+        ? "♥ Remove Favorite"
+        : "♥ Add Favorite";
+
+    button.classList.toggle("is-favorite", isFavorite);
+}
+
+// ==========================================
+// ADD / REMOVE FAVORITE
+// Backend endpoint toggles add/remove.
+// ==========================================
+
+async function toggleFavorite(restaurantId, button) {
+
+    if (!ApiService.getToken()) {
+        alert("Please login first to add restaurants to favorites.");
+        window.location.href = "../login.html";
+        return;
+    }
+
+    if (restaurantId === null || restaurantId === undefined) {
+        alert("Restaurant ID not found.");
+        return;
+    }
+
+    const id = String(restaurantId);
+    const wasFavorite = favoriteRestaurantIds.has(id);
+
+    button.disabled = true;
+    button.textContent = "Please wait...";
+
+    try {
+        await ApiService.put(
+            `/api/restaurants/${encodeURIComponent(restaurantId)}/add-favorites`,
+            null
+        );
+
+        if (wasFavorite) {
+            favoriteRestaurantIds.delete(id);
+            button.textContent = "♥ Add Favorite";
+            button.classList.remove("is-favorite");
+
+            if (restaurantMessage) {
+                restaurantMessage.textContent =
+                    "Restaurant removed from favorites.";
+            }
+
+        } else {
+            favoriteRestaurantIds.add(id);
+            button.textContent = "♥ Remove Favorite";
+            button.classList.add("is-favorite");
+
+            if (restaurantMessage) {
+                restaurantMessage.textContent =
+                    "Restaurant added to favorites successfully!";
+            }
+        }
+
+    } catch (error) {
+        console.error("Favorite API error:", error);
+
+        button.textContent = wasFavorite
+            ? "♥ Remove Favorite"
+            : "♥ Add Favorite";
+
+        if (restaurantMessage) {
+            restaurantMessage.textContent =
+                error.message || "Unable to update favorites.";
+        }
+
+        alert(error.message || "Unable to update favorites.");
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// ==========================================
+// LOAD RESTAURANTS
+// ==========================================
 
 async function loadRestaurants() {
     if (!restaurantList) {
@@ -128,6 +295,9 @@ async function loadRestaurants() {
             ? result
             : result?.content || result?.restaurants || [];
 
+        // Load favorite IDs before rendering cards
+        await loadCustomerFavorites();
+
         renderRestaurants(allRestaurants);
 
     } catch (error) {
@@ -141,14 +311,20 @@ async function loadRestaurants() {
             restaurantMessage.textContent = error.message;
         }
 
-        restaurantList.innerHTML = `
-            <div class="error-state">
-                Unable to load restaurants.
-                <p>${error.message}</p>
-            </div>
-        `;
+        restaurantList.innerHTML = "";
+
+        const errorBox = document.createElement("div");
+        errorBox.className = "error-state";
+        errorBox.textContent =
+            error.message || "Unable to load restaurants.";
+
+        restaurantList.appendChild(errorBox);
     }
 }
+
+// ==========================================
+// SEARCH RESTAURANTS
+// ==========================================
 
 function searchRestaurants() {
     if (!searchInput) return;
@@ -170,6 +346,10 @@ function searchRestaurants() {
     renderRestaurants(filtered);
 }
 
+// ==========================================
+// EVENTS
+// ==========================================
+
 if (searchButton) {
     searchButton.addEventListener("click", searchRestaurants);
 }
@@ -177,5 +357,9 @@ if (searchButton) {
 if (searchInput) {
     searchInput.addEventListener("input", searchRestaurants);
 }
+
+// ==========================================
+// INITIAL LOAD
+// ==========================================
 
 loadRestaurants();
