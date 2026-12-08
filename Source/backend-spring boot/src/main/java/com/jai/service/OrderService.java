@@ -25,8 +25,8 @@ public interface OrderService {
     Order updateOrder(Long orderId, String orderStatus)
             throws OrderException;
 
-    // Cancel order
-    void cancelOrder(Long orderId)
+    // Cancel customer's own order
+    void cancelOrder(Long orderId, Long customerId)
             throws OrderException;
 
     // Get all orders of a customer

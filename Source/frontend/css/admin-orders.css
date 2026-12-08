@@ -483,3 +483,126 @@ tbody tr:hover {
         font-size: 23px;
     }
 }
+
+/* ==========================================
+   ADMIN ORDER MANAGEMENT - NEW STYLES
+========================================== */
+
+/* Preparing Status */
+.status-preparing {
+    color: #9a3412;
+    background: #ffedd5;
+}
+
+/* Ready for Pickup Status */
+.status-ready {
+    color: #075985;
+    background: #e0f2fe;
+}
+
+/* Action Column */
+td:last-child {
+    min-width: 230px;
+}
+
+td:last-child .view-btn {
+    margin: 3px;
+    white-space: nowrap;
+}
+
+/* Status Dropdown */
+.admin-status-select {
+    display: inline-block;
+    max-width: 145px;
+    padding: 8px 9px;
+    margin: 3px;
+    border: 1px solid #dfe3eb;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #25334d;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-status-select:focus {
+    border-color: #ff8c42;
+    box-shadow: 0 0 0 2px rgba(255, 140, 66, 0.12);
+}
+
+/* Update Button */
+button[data-action="update"] {
+    background: #e8f1ff;
+    color: #2458a6;
+}
+
+button[data-action="update"]:hover {
+    background: #d5e5ff;
+}
+
+/* Cancel Button */
+button[data-action="cancel"] {
+    background: #dc2626 !important;
+    color: white !important;
+}
+
+button[data-action="cancel"]:hover {
+    background: #b91c1c !important;
+}
+
+/* View Button */
+button[data-action="view"] {
+    background: #fff0e5;
+    color: #d96b22;
+}
+
+button[data-action="view"]:hover {
+    background: #ffdfc8;
+}
+
+/* Disabled Buttons */
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Toast Message */
+#adminOrderToast {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Better Table Action Layout */
+@media (max-width: 1100px) {
+    td:last-child {
+        min-width: 250px;
+    }
+
+    .admin-status-select {
+        max-width: 130px;
+    }
+}
+
+/* Mobile Responsive */
+@media (max-width: 700px) {
+    .orders-section {
+        padding: 15px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 1050px;
+    }
+
+    .admin-status-select {
+        padding: 8px;
+    }
+
+    .modal-content {
+        padding: 18px;
+    }
+}

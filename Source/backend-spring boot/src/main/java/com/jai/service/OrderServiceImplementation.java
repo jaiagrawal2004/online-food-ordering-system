@@ -254,36 +254,67 @@ public class OrderServiceImplementation implements OrderService {
 
 
     // ==========================================
-    // CANCEL ORDER
+    // CANCEL CUSTOMER ORDER
     // ==========================================
 
     @Override
     @Transactional
-    public void cancelOrder(Long orderId)
+    public void cancelOrder(Long orderId, Long customerId)
             throws OrderException {
 
-        Order order = findOrderById(orderId);
+        if (orderId == null || customerId == null) {
+            throw new OrderException(
+                    "Order ID and customer ID are required");
+        }
 
+        // Lock order while cancellation is being processed
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() ->
+                        new OrderException(
+                                "Order not found with id " + orderId));
+
+        // Verify order ownership
+        if (order.getCustomer() == null
+                || order.getCustomer().getId() == null
+                || !customerId.equals(order.getCustomer().getId())) {
+
+            throw new OrderException(
+                    "You are not authorized to cancel this order");
+        }
+
+        String currentStatus = order.getOrderStatus();
+
+        if ("CANCELLED".equalsIgnoreCase(currentStatus)) {
+            throw new OrderException(
+                    "Order is already cancelled");
+        }
+
+        // Only allow cancellation before preparation
+        if (!"PLACED".equalsIgnoreCase(currentStatus)
+                && !"PENDING".equalsIgnoreCase(currentStatus)
+                && !"CONFIRMED".equalsIgnoreCase(currentStatus)) {
+
+            throw new OrderException(
+                    "Order cannot be cancelled at this stage");
+        }
+
+        // Paid orders require refund processing
         if (order.getPayment() != null
                 && "PAID".equalsIgnoreCase(
                         order.getPayment().getPaymentStatus())) {
 
             throw new OrderException(
-                    "Paid order cannot be deleted directly");
+                    "This order is already paid. Refund processing is required before cancellation");
         }
 
-        if ("ASSIGNED".equalsIgnoreCase(order.getOrderStatus())
-                || "PICKED_UP".equalsIgnoreCase(order.getOrderStatus())
-                || "OUT_FOR_DELIVERY".equalsIgnoreCase(
-                        order.getOrderStatus())
-                || "DELIVERED".equalsIgnoreCase(
-                        order.getOrderStatus())) {
+        // Update status instead of deleting order
+        order.setOrderStatus("CANCELLED");
 
-            throw new OrderException(
-                    "Order cannot be cancelled after delivery assignment");
-        }
+        Order cancelledOrder = orderRepository.save(order);
 
-        orderRepository.delete(order);
+        // Send cancellation notification
+        notificationService.sendOrderStatusNotification(
+                cancelledOrder);
     }
 
 
@@ -293,6 +324,10 @@ public class OrderServiceImplementation implements OrderService {
 
     public Order findOrderById(Long orderId)
             throws OrderException {
+
+        if (orderId == null) {
+            throw new OrderException("Order ID is required");
+        }
 
         return orderRepository.findById(orderId)
                 .orElseThrow(() ->
@@ -308,6 +343,10 @@ public class OrderServiceImplementation implements OrderService {
     @Override
     public List<Order> getUserOrders(Long userId)
             throws OrderException {
+
+        if (userId == null) {
+            throw new OrderException("Customer ID is required");
+        }
 
         return orderRepository.findAllUserOrders(userId);
     }
@@ -353,6 +392,10 @@ public class OrderServiceImplementation implements OrderService {
     public Order updateOrder(Long orderId, String orderStatus)
             throws OrderException {
 
+        if (orderId == null) {
+            throw new OrderException("Order ID is required");
+        }
+
         if (orderStatus == null || orderStatus.isBlank()) {
             throw new OrderException("Order status is required");
         }
@@ -360,6 +403,13 @@ public class OrderServiceImplementation implements OrderService {
         Order order = findOrderById(orderId);
 
         String status = orderStatus.trim().toUpperCase();
+        String currentStatus = order.getOrderStatus();
+
+        // Cancelled order cannot be updated
+        if ("CANCELLED".equalsIgnoreCase(currentStatus)) {
+            throw new OrderException(
+                    "Cancelled order cannot be updated");
+        }
 
         // Restaurant/Admin managed statuses
         if (status.equals("PLACED")
@@ -370,9 +420,7 @@ public class OrderServiceImplementation implements OrderService {
                 || status.equals("READY_FOR_PICKUP")
                 || status.equals("COMPLETED")) {
 
-            String currentStatus = order.getOrderStatus();
-
-            // Prevent restaurant from changing delivery-managed orders
+            // Prevent changing delivery-managed orders
             if ("ASSIGNED".equalsIgnoreCase(currentStatus)
                     || "PICKED_UP".equalsIgnoreCase(currentStatus)
                     || "OUT_FOR_DELIVERY".equalsIgnoreCase(currentStatus)

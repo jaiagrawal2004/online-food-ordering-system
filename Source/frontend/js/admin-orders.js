@@ -24,6 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeModalBtn = document.getElementById("closeModalBtn");
 
     let allOrders = [];
+    let isLoading = false;
 
     // ==========================================
     // HELPER FUNCTIONS
@@ -40,13 +41,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatCurrency(value) {
-        const amount = Number(value ?? 0);
-
         return new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
             maximumFractionDigits: 2
-        }).format(amount);
+        }).format(Number(value ?? 0));
     }
 
     function formatDate(value) {
@@ -54,9 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-            return "—";
-        }
+        if (Number.isNaN(date.getTime())) return "—";
 
         return date.toLocaleString("en-IN", {
             day: "2-digit",
@@ -68,23 +65,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getOrderArray(response) {
-        if (Array.isArray(response)) {
-            return response;
-        }
-
-        if (Array.isArray(response?.data)) {
-            return response.data;
-        }
-
-        if (Array.isArray(response?.content)) {
-            return response.content;
-        }
-
+        if (Array.isArray(response)) return response;
+        if (Array.isArray(response?.data)) return response.data;
+        if (Array.isArray(response?.content)) return response.content;
         if (Array.isArray(response?.data?.content)) {
             return response.data.content;
         }
-
         return [];
+    }
+
+    function showMessage(message, type = "success") {
+        let toast = document.getElementById("adminOrderToast");
+
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "adminOrderToast";
+            toast.style.cssText = `
+                position:fixed;
+                top:20px;
+                right:20px;
+                z-index:99999;
+                padding:14px 20px;
+                border-radius:8px;
+                color:white;
+                font-weight:600;
+                max-width:350px;
+                box-shadow:0 4px 15px rgba(0,0,0,.2);
+            `;
+            document.body.appendChild(toast);
+        }
+
+        toast.style.background =
+            type === "error" ? "#dc2626" : "#15803d";
+
+        toast.textContent = message;
+        toast.style.display = "block";
+
+        clearTimeout(toast.timer);
+
+        toast.timer = setTimeout(() => {
+            toast.style.display = "none";
+        }, 3500);
     }
 
     // ==========================================
@@ -100,6 +121,8 @@ document.addEventListener("DOMContentLoaded", () => {
             PENDING: "status-pending",
             PLACED: "status-placed",
             CONFIRMED: "status-confirmed",
+            PREPARING: "status-preparing",
+            READY_FOR_PICKUP: "status-ready",
             OUT_FOR_DELIVERY: "status-out-for-delivery",
             DELIVERED: "status-delivered",
             COMPLETED: "status-completed",
@@ -129,13 +152,9 @@ document.addEventListener("DOMContentLoaded", () => {
     function getCustomerName(order) {
         const customer = order?.customer;
 
-        if (!customer) {
-            return "Customer";
-        }
-
-        return customer.fullName ||
-            customer.name ||
-            customer.email ||
+        return customer?.fullName ||
+            customer?.name ||
+            customer?.email ||
             "Customer";
     }
 
@@ -160,6 +179,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 0);
     }
 
+    function isFinalStatus(status) {
+        return [
+            "CANCELLED",
+            "REJECTED",
+            "DELIVERED",
+            "COMPLETED"
+        ].includes(status);
+    }
+
     // ==========================================
     // STATISTICS
     // ==========================================
@@ -169,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
         totalOrders.textContent = orders.length;
 
         pendingOrders.textContent = orders.filter(order =>
-            getStatus(order) === "PENDING"
+            ["PENDING", "PLACED"].includes(getStatus(order))
         ).length;
 
         confirmedOrders.textContent = orders.filter(order =>
@@ -179,6 +207,25 @@ document.addEventListener("DOMContentLoaded", () => {
         deliveredOrders.textContent = orders.filter(order =>
             ["DELIVERED", "COMPLETED"].includes(getStatus(order))
         ).length;
+    }
+
+    // ==========================================
+    // STATUS OPTIONS
+    // ==========================================
+
+    function getStatusOptions(order) {
+
+        const current = getStatus(order);
+
+        const transitions = {
+            PLACED: ["CONFIRMED", "REJECTED"],
+            PENDING: ["CONFIRMED", "REJECTED"],
+            CONFIRMED: ["PREPARING", "REJECTED"],
+            PREPARING: ["READY_FOR_PICKUP"],
+            READY_FOR_PICKUP: ["COMPLETED"]
+        };
+
+        return transitions[current] || [];
     }
 
     // ==========================================
@@ -204,11 +251,25 @@ document.addEventListener("DOMContentLoaded", () => {
             const paymentStatus = getPaymentStatus(order);
             const paymentMethod = getPaymentMethod(order);
 
+            const options = getStatusOptions(order);
+
+            const statusOptionsHTML = options.map(option => `
+                <option value="${option}">
+                    ${option.replaceAll("_", " ")}
+                </option>
+            `).join("");
+
+            const canCancel = [
+                "PLACED",
+                "PENDING",
+                "CONFIRMED"
+            ].includes(status);
+
             return `
                 <tr>
 
                     <td class="order-id">
-                        #${escapeHTML(order.id ?? "—")}
+                        #${escapeHTML(order.id)}
                     </td>
 
                     <td>
@@ -250,9 +311,45 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td>
                         <button
                             class="view-btn"
+                            data-action="view"
                             data-order-id="${escapeHTML(order.id)}">
-                            View Details
+                            View
                         </button>
+
+                        ${
+                            options.length
+                            ? `
+                                <select
+                                    class="admin-status-select"
+                                    id="status-${escapeHTML(order.id)}">
+                                    <option value="">Update Status</option>
+                                    ${statusOptionsHTML}
+                                </select>
+
+                                <button
+                                    class="view-btn"
+                                    data-action="update"
+                                    data-order-id="${escapeHTML(order.id)}">
+                                    Update
+                                </button>
+                            `
+                            : ""
+                        }
+
+                        ${
+                            canCancel
+                            ? `
+                                <button
+                                    class="view-btn"
+                                    data-action="cancel"
+                                    data-order-id="${escapeHTML(order.id)}"
+                                    style="background:#dc2626;color:white;">
+                                    Cancel
+                                </button>
+                            `
+                            : ""
+                        }
+
                     </td>
 
                 </tr>
@@ -268,20 +365,13 @@ document.addEventListener("DOMContentLoaded", () => {
     function applyFilters() {
 
         const searchText = searchInput.value.trim().toLowerCase();
-
-        const selectedStatus =
-            statusFilter.value.toUpperCase();
-
-        const selectedPayment =
-            paymentFilter.value.toUpperCase();
+        const selectedStatus = statusFilter.value.toUpperCase();
+        const selectedPayment = paymentFilter.value.toUpperCase();
 
         const filteredOrders = allOrders.filter(order => {
 
-            const customer =
-                getCustomerName(order).toLowerCase();
-
-            const orderId =
-                String(order.id ?? "").toLowerCase();
+            const customer = getCustomerName(order).toLowerCase();
+            const orderId = String(order.id ?? "").toLowerCase();
 
             const matchesSearch =
                 !searchText ||
@@ -292,17 +382,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 !selectedStatus ||
                 getStatus(order) === selectedStatus;
 
-            const paymentStatus = getPaymentStatus(order);
-            const paymentMethod = getPaymentMethod(order);
-
             const matchesPayment =
                 !selectedPayment ||
-                paymentStatus === selectedPayment ||
-                paymentMethod === selectedPayment;
+                getPaymentStatus(order) === selectedPayment ||
+                getPaymentMethod(order) === selectedPayment;
 
-            return matchesSearch &&
-                matchesStatus &&
-                matchesPayment;
+            return matchesSearch && matchesStatus && matchesPayment;
         });
 
         renderOrders(filteredOrders);
@@ -327,7 +412,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ].filter(Boolean).join(", ") || "Address not available";
 
         const itemsHTML = items.length
-
             ? items.map(item => {
 
                 const foodName =
@@ -337,28 +421,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 return `
                     <div class="detail-item">
-
                         <span>
                             ${escapeHTML(foodName)}
                             × ${escapeHTML(item?.quantity ?? 1)}
                         </span>
 
                         <strong>
-                            ${escapeHTML(
-                                formatCurrency(item?.totalPrice ?? 0)
-                            )}
+                            ${escapeHTML(formatCurrency(item?.totalPrice ?? 0))}
                         </strong>
-
                     </div>
                 `;
 
             }).join("")
-
-            : `
-                <p class="empty-message">
-                    No item details available.
-                </p>
-            `;
+            : `<p class="empty-message">No item details available.</p>`;
 
         orderDetails.innerHTML = `
 
@@ -371,23 +446,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <div class="detail-box">
                     <small>Order Date</small>
-                    <strong>
-                        ${escapeHTML(formatDate(order.createdAt))}
-                    </strong>
+                    <strong>${escapeHTML(formatDate(order.createdAt))}</strong>
                 </div>
 
                 <div class="detail-box">
                     <small>Customer</small>
-                    <strong>
-                        ${escapeHTML(getCustomerName(order))}
-                    </strong>
+                    <strong>${escapeHTML(getCustomerName(order))}</strong>
                 </div>
 
                 <div class="detail-box">
                     <small>Email</small>
-                    <strong>
-                        ${escapeHTML(customer.email || "—")}
-                    </strong>
+                    <strong>${escapeHTML(customer.email || "—")}</strong>
                 </div>
 
                 <div class="detail-box">
@@ -397,16 +466,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <div class="detail-box">
                     <small>Payment Status</small>
-                    <strong>
-                        ${escapeHTML(getPaymentStatus(order))}
-                    </strong>
+                    <strong>${escapeHTML(getPaymentStatus(order))}</strong>
                 </div>
 
                 <div class="detail-box">
                     <small>Payment Method</small>
-                    <strong>
-                        ${escapeHTML(getPaymentMethod(order))}
-                    </strong>
+                    <strong>${escapeHTML(getPaymentMethod(order))}</strong>
                 </div>
 
                 <div class="detail-box">
@@ -416,21 +481,103 @@ document.addEventListener("DOMContentLoaded", () => {
 
             </div>
 
-            <h3 class="detail-heading">
-                Ordered Items
-            </h3>
+            <h3 class="detail-heading">Ordered Items</h3>
 
             ${itemsHTML}
 
             <div class="detail-total">
                 <span>Total Amount</span>
-                <span>
-                    ${escapeHTML(formatCurrency(getOrderAmount(order)))}
-                </span>
+                <span>${escapeHTML(formatCurrency(getOrderAmount(order)))}</span>
             </div>
         `;
 
         orderModal.classList.remove("hidden");
+    }
+
+    // ==========================================
+    // ADMIN: UPDATE ORDER STATUS
+    // ==========================================
+
+    async function updateOrderStatus(orderId) {
+
+        const select = document.getElementById(`status-${orderId}`);
+        const newStatus = select?.value;
+
+        if (!newStatus) {
+            showMessage("Please select an order status.", "error");
+            return;
+        }
+
+        if (!confirm(`Change order #${orderId} to ${newStatus}?`)) {
+            return;
+        }
+
+        try {
+
+            await ApiService.put(
+                `/api/admin/orders/${encodeURIComponent(orderId)}/status?status=${encodeURIComponent(newStatus)}`
+            );
+
+            showMessage("Order status updated successfully.");
+
+            await loadOrders();
+
+        } catch (error) {
+
+            console.error("Order status update error:", error);
+
+            showMessage(
+                error.message || "Could not update order status.",
+                "error"
+            );
+        }
+    }
+
+    // ==========================================
+    // ADMIN: CANCEL ORDER
+    // ==========================================
+
+    async function cancelOrder(orderId) {
+
+        const order = allOrders.find(item =>
+            String(item.id) === String(orderId)
+        );
+
+        if (!order) return;
+
+        const paymentStatus = getPaymentStatus(order);
+
+        if (paymentStatus === "PAID") {
+            showMessage(
+                "Paid order cancellation requires refund handling. Please verify refund policy first.",
+                "error"
+            );
+            return;
+        }
+
+        if (!confirm(`Are you sure you want to cancel order #${orderId}?`)) {
+            return;
+        }
+
+        try {
+
+            await ApiService.delete(
+                `/api/admin/order/${encodeURIComponent(orderId)}`
+            );
+
+            showMessage("Order cancelled successfully.");
+
+            await loadOrders();
+
+        } catch (error) {
+
+            console.error("Order cancellation error:", error);
+
+            showMessage(
+                error.message || "Could not cancel order.",
+                "error"
+            );
+        }
     }
 
     // ==========================================
@@ -439,13 +586,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function loadOrders() {
 
-        ordersTableBody.innerHTML = `
-            <tr>
-                <td colspan="8" class="empty-message">
-                    Loading orders...
-                </td>
-            </tr>
-        `;
+        if (isLoading) return;
+
+        isLoading = true;
 
         refreshBtn.disabled = true;
         refreshBtn.textContent = "Loading...";
@@ -456,9 +599,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 typeof ApiService === "undefined" ||
                 typeof ApiService.get !== "function"
             ) {
-                throw new Error(
-                    "ApiService is not available. Check api.js."
-                );
+                throw new Error("ApiService is not available. Check api.js.");
             }
 
             const response =
@@ -471,10 +612,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } catch (error) {
 
-            console.error(
-                "Admin orders loading error:",
-                error
-            );
+            console.error("Admin orders loading error:", error);
 
             ordersTableBody.innerHTML = `
                 <tr>
@@ -490,6 +628,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         } finally {
 
+            isLoading = false;
+
             refreshBtn.disabled = false;
             refreshBtn.textContent = "Refresh Orders";
         }
@@ -500,63 +640,74 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     searchInput.addEventListener("input", applyFilters);
-
     statusFilter.addEventListener("change", applyFilters);
-
     paymentFilter.addEventListener("change", applyFilters);
 
     refreshBtn.addEventListener("click", loadOrders);
 
-    // View Details
     ordersTableBody.addEventListener("click", event => {
 
-        const button = event.target.closest("[data-order-id]");
+        const button = event.target.closest("[data-action]");
 
-        if (!button) {
-            return;
-        }
+        if (!button) return;
 
-        const order = allOrders.find(item =>
-            String(item.id) === button.dataset.orderId
-        );
+        const orderId = button.dataset.orderId;
+        const action = button.dataset.action;
 
-        if (order) {
-            showOrderDetails(order);
+        if (action === "view") {
+
+            const order = allOrders.find(item =>
+                String(item.id) === String(orderId)
+            );
+
+            if (order) showOrderDetails(order);
+
+        } else if (action === "update") {
+
+            updateOrderStatus(orderId);
+
+        } else if (action === "cancel") {
+
+            cancelOrder(orderId);
         }
     });
 
-    // Close Modal
     closeModalBtn.addEventListener("click", () => {
         orderModal.classList.add("hidden");
     });
 
     orderModal.addEventListener("click", event => {
-
         if (event.target === orderModal) {
             orderModal.classList.add("hidden");
         }
     });
 
-    // ESC key closes modal
     document.addEventListener("keydown", event => {
-
         if (event.key === "Escape") {
             orderModal.classList.add("hidden");
         }
     });
 
-    // Logout
     logoutBtn.addEventListener("click", () => {
-
         ApiService.clearToken();
-
         window.location.href = "../login.html";
     });
 
     // ==========================================
-    // INITIAL LOAD
+    // INITIAL LOAD + AUTO REFRESH
     // ==========================================
 
     loadOrders();
+
+    // Refresh order data every 5 seconds
+    const autoRefreshInterval = setInterval(() => {
+        if (!document.hidden && !isLoading) {
+            loadOrders();
+        }
+    }, 5000);
+
+    window.addEventListener("beforeunload", () => {
+        clearInterval(autoRefreshInterval);
+    });
 
 });
