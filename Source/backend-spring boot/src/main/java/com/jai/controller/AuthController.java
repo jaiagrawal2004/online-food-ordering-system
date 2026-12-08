@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -37,8 +39,6 @@ import com.jai.response.AuthResponse;
 import com.jai.service.CustomerUserServiceImplementation;
 import com.jai.service.PasswordResetTokenService;
 import com.jai.service.UserService;
-
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/auth")
@@ -77,7 +77,6 @@ public class AuthController {
     public ResponseEntity<AuthResponse> createUserHandler(
             @Valid @RequestBody User user) throws UserException {
 
-        // Validate Full Name
         String fullName = user.getFullName();
 
         if (fullName == null || fullName.isBlank()) {
@@ -91,7 +90,6 @@ public class AuthController {
                     "Full name must contain at least 2 characters");
         }
 
-        // Validate Email
         String email = user.getEmail();
 
         if (email == null || email.isBlank()) {
@@ -104,7 +102,6 @@ public class AuthController {
             throw new UserException("Please enter a valid email");
         }
 
-        // Validate Password
         String password = user.getPassword();
 
         if (password == null || password.isBlank()) {
@@ -116,7 +113,6 @@ public class AuthController {
                     "Password must contain at least 8 characters");
         }
 
-        // Check Existing User
         User existingUser = userRepository.findByEmail(email);
 
         if (existingUser != null) {
@@ -124,10 +120,9 @@ public class AuthController {
                     "Email is already registered");
         }
 
-        // Public Signup: Customer Only
+        // Public signup: Customer only
         USER_ROLE role = USER_ROLE.ROLE_CUSTOMER;
 
-        // Create User
         User createdUser = new User();
 
         createdUser.setFullName(fullName);
@@ -136,16 +131,14 @@ public class AuthController {
                 passwordEncoder.encode(password));
         createdUser.setRole(role);
 
-        // Save User
         User savedUser = userRepository.save(createdUser);
 
-        // Create Customer Cart
+        // Create customer cart
         Cart cart = new Cart();
         cart.setCustomer(savedUser);
 
         cartRepository.save(cart);
 
-        // Create Authentication
         List<GrantedAuthority> authorities = new ArrayList<>();
 
         authorities.add(
@@ -161,10 +154,8 @@ public class AuthController {
         SecurityContextHolder.getContext()
                 .setAuthentication(authentication);
 
-        // Generate JWT
         String token = jwtProvider.generateToken(authentication);
 
-        // Prepare Response
         AuthResponse authResponse = new AuthResponse();
 
         authResponse.setMessage("Registration Successful");
@@ -201,10 +192,8 @@ public class AuthController {
         SecurityContextHolder.getContext()
                 .setAuthentication(authentication);
 
-        // Generate JWT
         String token = jwtProvider.generateToken(authentication);
 
-        // Get Role
         Collection<? extends GrantedAuthority> authorities =
                 authentication.getAuthorities();
 
@@ -225,7 +214,6 @@ public class AuthController {
                     "Invalid user role");
         }
 
-        // Prepare Response
         AuthResponse authResponse = new AuthResponse();
 
         authResponse.setMessage("Login Successful");
@@ -244,22 +232,47 @@ public class AuthController {
         if (username == null || username.isBlank()
                 || password == null || password.isBlank()) {
 
+            System.out.println(
+                    "LOGIN CHECK: Email or password missing");
+
             throw new BadCredentialsException(
                     "Email and password are required");
         }
 
-        UserDetails userDetails =
-                customUserDetails.loadUserByUsername(username);
+        UserDetails userDetails;
 
-        if (userDetails == null) {
-            throw new BadCredentialsException(
-                    "Invalid email or password");
+        try {
+
+            userDetails =
+                    customUserDetails.loadUserByUsername(username);
+
+            System.out.println("LOGIN CHECK: User found");
+
+            System.out.println("LOGIN CHECK: Username = "
+                    + userDetails.getUsername());
+
+            System.out.println("LOGIN CHECK: Authorities = "
+                    + userDetails.getAuthorities());
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "LOGIN CHECK: User lookup failed = "
+                    + e.getClass().getSimpleName());
+
+            throw e;
         }
 
-        if (!passwordEncoder.matches(
-                password,
-                userDetails.getPassword())) {
+        boolean passwordMatches =
+                passwordEncoder.matches(
+                        password,
+                        userDetails.getPassword());
 
+        System.out.println(
+                "LOGIN CHECK: Password matches = "
+                        + passwordMatches);
+
+        if (!passwordMatches) {
             throw new BadCredentialsException(
                     "Invalid email or password");
         }
@@ -300,6 +313,7 @@ public class AuthController {
         }
 
         if (resetToken.isExpired()) {
+
             passwordResetTokenService.delete(resetToken);
 
             throw new UserException(
@@ -318,6 +332,7 @@ public class AuthController {
 
         response.setMessage(
                 "Password updated successfully.");
+
         response.setStatus(true);
 
         return ResponseEntity.ok(response);
@@ -348,6 +363,7 @@ public class AuthController {
 
         response.setMessage(
                 "Password reset email sent successfully.");
+
         response.setStatus(true);
 
         return ResponseEntity.ok(response);
