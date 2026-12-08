@@ -1,29 +1,47 @@
 
-# Java / Maven
+# ================= JAVA / MAVEN =================
 target/
 *.class
 *.jar
 *.war
+*.ear
 
-# IDE
+# Keep Maven Wrapper files tracked
+!.mvn/wrapper/maven-wrapper.jar
+
+# ================= IDE =================
 .vscode/
 .idea/
 *.iml
+.project
+.classpath
+.settings/
 
-# Logs
+# ================= LOGS =================
 *.log
+logs/
 
-# Environment and secrets
+# ================= ENVIRONMENT / SECRETS =================
 .env
 .env.*
 !.env.example
 
-# OS files
+application-local.properties
+application-dev.properties
+application-secret.properties
+
+# ================= FRONTEND =================
+**/node_modules/
+**/dist/
+**/build/
+
+# ================= OS FILES =================
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Frontend dependencies
-node_modules/
-
-# Local configuration containing passwords/secrets
-application-local.properties
+# ================= TEMPORARY FILES =================
+*.tmp
+*.bak
+*.swp
+*.orig
