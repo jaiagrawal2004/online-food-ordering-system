@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pending Orders | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/owner-pending-orders.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <h2>FoodieHub</h2>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="orders.html" class="active">Pending Orders</a>
+            <a href="restaurant.html">Restaurant</a>
+            <button type="button" id="logoutBtn">Logout</button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="owner-orders-container">
+
+        <section class="orders-heading">
+            <div>
+                <h1>Pending Orders</h1>
+                <p>View, accept and reject customer orders.</p>
+            </div>
+
+            <button type="button" id="refreshBtn" class="refresh-btn">
+                ↻ Refresh Orders
+            </button>
+        </section>
+
+        <!-- Order Statistics -->
+        <section class="order-stats">
+
+            <div class="stat-card">
+                <span>Pending Orders</span>
+                <h2 id="pendingCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Accepted Orders</span>
+                <h2 id="acceptedCount">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Rejected Orders</span>
+                <h2 id="rejectedCount">0</h2>
+            </div>
+
+        </section>
+
+        <!-- Orders Message and List -->
+        <section id="ordersContainer" class="owner-orders-list">
+            <div class="empty-orders">
+                Loading orders...
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script src="../js/api.js"></script>
+    <script src="../js/owner-pending-orders.js"></script>
+
+</body>
+</html>

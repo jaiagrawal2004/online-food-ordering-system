@@ -4,40 +4,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const token = ApiService.getToken();
     const role = sessionStorage.getItem("role");
 
-    const ordersContainer =
-        document.getElementById("ordersContainer");
+    // HTML Elements
+    const ordersContainer = document.getElementById("ordersContainer");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
 
-    const pendingCount =
-        document.getElementById("pendingCount");
+    const pendingCount = document.getElementById("pendingCount");
+    const acceptedCount = document.getElementById("acceptedCount");
+    const rejectedCount = document.getElementById("rejectedCount");
 
-    const acceptedCount =
-        document.getElementById("acceptedCount");
+    let allOrders = [];
 
-    const rejectedCount =
-        document.getElementById("rejectedCount");
-
-    const refreshBtn =
-        document.getElementById("refreshBtn");
-
-    const logoutBtn =
-        document.getElementById("logoutBtn");
-
-    let orders = [];
-
+    // Authentication
     if (!token) {
         window.location.href = "../login.html";
         return;
     }
 
-    if (
-        role !== "ROLE_RESTAURANT_OWNER" &&
-        role !== "ROLE_ADMIN"
-    ) {
-        alert("Access denied!");
+    if (role !== "ROLE_RESTAURANT_OWNER") {
+        alert("Access denied! Restaurant Owner only.");
         window.location.href = "../login.html";
         return;
     }
 
+    // Escape HTML
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
@@ -48,209 +38,84 @@ document.addEventListener("DOMContentLoaded", () => {
         })[char]);
     }
 
+    // Helpers
     function getStatus(order) {
-        return String(order.orderStatus || "").toUpperCase();
-    }
-
-    function getCustomerName(order) {
-        return order.customer?.fullName ||
-            order.customer?.name ||
-            "Customer";
-    }
-
-    function getCustomerPhone(order) {
-        return order.customer?.mobile ||
-            order.customer?.phone ||
-            order.deliveryAddress?.mobile ||
-            order.deliveryAddress?.phone ||
-            "Not available";
-    }
-
-    function getAddress(order) {
-        const address = order.deliveryAddress;
-
-        if (!address) return "Address not available";
-
-        return [
-            address.streetAddress,
-            address.city,
-            address.state,
-            address.pinCode,
-            address.country
-        ].filter(Boolean).join(", ") || "Address not available";
-    }
-
-    function getDate(order) {
-        if (!order.createdAt) return "Date not available";
-
-        const date = new Date(order.createdAt);
-
-        return Number.isNaN(date.getTime())
-            ? "Date not available"
-            : date.toLocaleString("en-IN");
-    }
-
-    function getItemName(item) {
-        return item.food?.name ||
-            item.menuItem?.name ||
-            "Food item";
-    }
-
-    function getItemPrice(item) {
-        if (item.totalPrice != null) {
-            return Number(item.totalPrice);
-        }
-
-        return Number(item.food?.price || 0) *
-            Number(item.quantity || 1);
+        return String(order.orderStatus || "PLACED").toUpperCase();
     }
 
     function getAmount(order) {
-        return Number(order.totalAmount ?? order.totalPrice ?? 0);
+        return Number(
+            order.totalAmount ??
+            order.totalPrice ??
+            order.payment?.totalAmount ??
+            0
+        );
     }
 
     function formatMoney(amount) {
         return "₹" + Number(amount || 0).toFixed(2);
     }
 
-    function updateStats() {
-        pendingCount.textContent = orders.filter(order =>
-            ["PENDING", "PLACED"].includes(getStatus(order))
+    function formatDate(value) {
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "Date unavailable"
+            : date.toLocaleString("en-IN");
+    }
+
+    function getAddress(order) {
+        const address = order.deliveryAddress || {};
+
+        return [
+            address.streetAddress,
+            address.city,
+            address.state,
+            address.postalCode,
+            address.country
+        ].filter(Boolean).join(", ") || "Address unavailable";
+    }
+
+    // Statistics
+    function updateStatistics() {
+
+        pendingCount.textContent = allOrders.filter(order =>
+            ["PLACED", "PENDING"].includes(getStatus(order))
         ).length;
 
-        acceptedCount.textContent = orders.filter(order =>
-            ["CONFIRMED", "ACCEPTED"].includes(getStatus(order))
+        acceptedCount.textContent = allOrders.filter(order =>
+            ["CONFIRMED", "PREPARING", "READY_FOR_PICKUP"].includes(getStatus(order))
         ).length;
 
-        rejectedCount.textContent = orders.filter(order =>
+        rejectedCount.textContent = allOrders.filter(order =>
             getStatus(order) === "REJECTED"
         ).length;
     }
 
-    function renderOrders() {
-
-        const pendingOrders = orders.filter(order =>
-            ["PENDING", "PLACED"].includes(getStatus(order))
-        );
-
-        updateStats();
-
-        if (pendingOrders.length === 0) {
-            ordersContainer.innerHTML = `
-                <div class="empty-orders">
-                    <h3>No pending orders</h3>
-                    <p>New customer orders will appear here.</p>
-                </div>
-            `;
-            return;
-        }
-
-        ordersContainer.innerHTML = pendingOrders.map(order => {
-
-            const items = Array.isArray(order.items)
-                ? order.items
-                : [];
-
-            return `
-                <div class="order-card">
-
-                    <div class="order-top">
-                        <div>
-                            <h3>Order #${escapeHTML(order.id)}</h3>
-
-                            <div class="order-id">
-                                Customer: ${escapeHTML(getCustomerName(order))}
-                            </div>
-
-                            <div class="order-date">
-                                ${escapeHTML(getDate(order))}
-                            </div>
-                        </div>
-
-                        <span class="order-status">
-                            ${escapeHTML(getStatus(order))}
-                        </span>
-                    </div>
-
-                    <div class="customer-info">
-                        <strong>Phone:</strong>
-                        ${escapeHTML(getCustomerPhone(order))}
-
-                        <br>
-
-                        <strong>Delivery Address:</strong>
-                        ${escapeHTML(getAddress(order))}
-                    </div>
-
-                    <div class="order-items">
-
-                        ${items.map(item => `
-                            <div class="order-item">
-                                <span>
-                                    ${escapeHTML(getItemName(item))}
-                                    × ${Number(item.quantity || 1)}
-                                </span>
-
-                                <span>
-                                    ${escapeHTML(formatMoney(getItemPrice(item)))}
-                                </span>
-                            </div>
-                        `).join("")}
-
-                        <div class="order-total">
-                            <span>Total Amount</span>
-                            <span>${escapeHTML(formatMoney(getAmount(order)))}</span>
-                        </div>
-
-                    </div>
-
-                    <div class="order-actions">
-
-                        <button
-                            class="accept-btn"
-                            data-order-id="${escapeHTML(order.id)}"
-                            data-status="CONFIRMED">
-                            Accept Order
-                        </button>
-
-                        <button
-                            class="reject-btn"
-                            data-order-id="${escapeHTML(order.id)}"
-                            data-status="REJECTED">
-                            Reject Order
-                        </button>
-
-                    </div>
-
-                </div>
-            `;
-
-        }).join("");
-    }
-
+    // Load Orders
     async function loadOrders() {
 
         ordersContainer.innerHTML = `
-            <div class="empty-orders">
-                Loading orders...
-            </div>
+            <div class="empty-orders">Loading orders...</div>
         `;
 
         refreshBtn.disabled = true;
         refreshBtn.textContent = "Loading...";
 
         try {
-            const response =
-                await ApiService.get("/api/owner/orders");
 
-            orders = Array.isArray(response)
-                ? response
-                : response?.data || [];
+            const response = await ApiService.get("/api/owner/orders");
 
-            renderOrders();
+            allOrders = Array.isArray(response) ? response : [];
+
+            updateStatistics();
+            renderOrders(allOrders);
 
         } catch (error) {
-            console.error("Orders loading error:", error);
+
+            console.error("Owner orders error:", error);
 
             ordersContainer.innerHTML = `
                 <div class="empty-orders">
@@ -260,72 +125,238 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
         } finally {
+
             refreshBtn.disabled = false;
             refreshBtn.textContent = "↻ Refresh Orders";
         }
     }
 
-    async function updateStatus(orderId, status, button) {
+    // Render Orders
+    function renderOrders(orders) {
 
-        const action = status === "CONFIRMED"
-            ? "accept"
-            : "reject";
+        ordersContainer.innerHTML = "";
+
+        if (orders.length === 0) {
+            ordersContainer.innerHTML = `
+                <div class="empty-orders">
+                    <h3>No orders found</h3>
+                    <p>Customer orders will appear here.</p>
+                </div>
+            `;
+            return;
+        }
+
+        orders.forEach(order => {
+
+            const items = Array.isArray(order.items) ? order.items : [];
+            const customer = order.customer || {};
+            const payment = order.payment || {};
+            const address = order.deliveryAddress || {};
+            const status = getStatus(order);
+
+            const itemHTML = items.map(item => `
+                <div class="owner-order-item">
+                    <span>
+                        ${escapeHTML(item.food?.name || "Food Item")}
+                        × ${Number(item.quantity || 0)}
+                    </span>
+                    <strong>${formatMoney(item.totalPrice)}</strong>
+                </div>
+            `).join("");
+
+            const card = document.createElement("div");
+            card.className = "owner-order-card";
+
+            card.innerHTML = `
+                <div class="owner-order-header">
+                    <div>
+                        <h3>Order #${escapeHTML(order.id)}</h3>
+                        <small>${formatDate(order.createdAt)}</small>
+                    </div>
+
+                    <span class="order-status ${getStatusClass(status)}">
+                        ${escapeHTML(status.replaceAll("_", " "))}
+                    </span>
+                </div>
+
+                <div class="owner-customer-details">
+                    <h4>Customer Details</h4>
+                    <p><strong>Name:</strong>
+                        ${escapeHTML(customer.fullName || customer.name || "Customer")}
+                    </p>
+                    <p><strong>Email:</strong>
+                        ${escapeHTML(customer.email || "Not available")}
+                    </p>
+                </div>
+
+                <div class="owner-order-items">
+                    <h4>Ordered Items</h4>
+                    ${itemHTML || "<p>Order items unavailable</p>"}
+                </div>
+
+                <div class="owner-payment-details">
+                    <p>Payment Method:
+                        <strong>${escapeHTML(payment.paymentMethod || "N/A")}</strong>
+                    </p>
+                    <p>Payment Status:
+                        <strong>${escapeHTML(payment.paymentStatus || "N/A")}</strong>
+                    </p>
+                    <p>Total Items:
+                        <strong>${Number(order.totalItem || 0)}</strong>
+                    </p>
+                </div>
+
+                <div class="owner-delivery-address">
+                    <h4>📍 Delivery Address</h4>
+                    <p><strong>${escapeHTML(address.fullName || "")}</strong></p>
+                    <p>${escapeHTML(getAddress(order))}</p>
+                </div>
+
+                <div class="owner-order-footer">
+                    <h3>Total: ${formatMoney(getAmount(order))}</h3>
+                    ${getActionButtons(order.id, status)}
+                </div>
+            `;
+
+            ordersContainer.appendChild(card);
+        });
+    }
+
+    // Status Actions
+    function getActionButtons(orderId, status) {
+
+        if (status === "PLACED" || status === "PENDING") {
+            return `
+                <div class="owner-order-actions">
+                    <button class="status-btn confirm-btn"
+                        data-order-id="${escapeHTML(orderId)}"
+                        data-status="CONFIRMED">
+                        Accept Order
+                    </button>
+
+                    <button class="status-btn reject-btn"
+                        data-order-id="${escapeHTML(orderId)}"
+                        data-status="REJECTED">
+                        Reject Order
+                    </button>
+                </div>
+            `;
+        }
+
+        if (status === "CONFIRMED") {
+            return `
+                <div class="owner-order-actions">
+                    <button class="status-btn prepare-btn"
+                        data-order-id="${escapeHTML(orderId)}"
+                        data-status="PREPARING">
+                        Start Preparing
+                    </button>
+
+                    <button class="status-btn reject-btn"
+                        data-order-id="${escapeHTML(orderId)}"
+                        data-status="REJECTED">
+                        Reject Order
+                    </button>
+                </div>
+            `;
+        }
+
+        if (status === "PREPARING") {
+            return `
+                <div class="owner-order-actions">
+                    <button class="status-btn ready-btn"
+                        data-order-id="${escapeHTML(orderId)}"
+                        data-status="READY_FOR_PICKUP">
+                        Ready for Pickup
+                    </button>
+                </div>
+            `;
+        }
+
+        return "";
+    }
+
+    // Status CSS Classes
+    function getStatusClass(status) {
+
+        const classes = {
+            PLACED: "status-pending",
+            PENDING: "status-pending",
+            CONFIRMED: "status-confirmed",
+            PREPARING: "status-preparing",
+            READY_FOR_PICKUP: "status-ready",
+            REJECTED: "status-rejected"
+        };
+
+        return classes[status] || "status-pending";
+    }
+
+    // Update Order Status
+    async function updateOrderStatus(orderId, status, button) {
+
+        const action = status === "REJECTED" ? "reject" : "update";
 
         if (!confirm(`Are you sure you want to ${action} this order?`)) {
             return;
         }
 
-        const buttons = document.querySelectorAll(
-            `[data-order-id="${CSS.escape(String(orderId))}"]`
-        );
+        const cardButtons = button.closest(".owner-order-card")
+            ?.querySelectorAll("button");
 
-        buttons.forEach(item => item.disabled = true);
+        if (cardButtons) {
+            cardButtons.forEach(btn => btn.disabled = true);
+        }
 
         try {
+
             const endpoint =
                 `/api/owner/orders/${encodeURIComponent(orderId)}/status?status=${encodeURIComponent(status)}`;
 
             await ApiService.put(endpoint, null);
 
-            alert(
-                status === "CONFIRMED"
-                    ? "Order accepted successfully!"
-                    : "Order rejected successfully!"
-            );
+            alert("Order status updated successfully!");
 
             await loadOrders();
 
         } catch (error) {
-            console.error("Order update error:", error);
 
-            alert(
-                "Unable to update order: " +
-                (error.message || "Please try again.")
-            );
+            console.error("Order status error:", error);
 
-            buttons.forEach(item => item.disabled = false);
+            alert(error.message || "Unable to update order status.");
+
+            if (cardButtons) {
+                cardButtons.forEach(btn => btn.disabled = false);
+            }
         }
     }
 
+    // Button Events
     ordersContainer.addEventListener("click", event => {
 
         const button = event.target.closest("[data-order-id]");
 
         if (!button) return;
 
-        updateStatus(
+        updateOrderStatus(
             button.dataset.orderId,
             button.dataset.status,
             button
         );
     });
 
+    // Refresh
     refreshBtn.addEventListener("click", loadOrders);
 
+    // Logout
     logoutBtn.addEventListener("click", () => {
+
         ApiService.clearToken();
+        sessionStorage.removeItem("role");
+
         window.location.href = "../login.html";
     });
 
+    // Initial Load
     loadOrders();
+
 });

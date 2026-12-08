@@ -1,0 +1,354 @@
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const ordersList = document.getElementById("ordersList");
+    const ordersMessage = document.getElementById("ordersMessage");
+
+    // Load Customer Orders
+    async function loadOrders() {
+
+        const token = ApiService.getToken();
+
+        if (!token) {
+            ordersMessage.style.display = "block";
+            ordersMessage.textContent = "Please login to view your orders.";
+            return;
+        }
+
+        try {
+            ordersMessage.style.display = "block";
+            ordersMessage.textContent = "Loading your orders...";
+
+            const orders = await ApiService.get("/api/order/user");
+
+            ordersList.innerHTML = "";
+
+            if (!Array.isArray(orders) || orders.length === 0) {
+                ordersMessage.textContent = "You have not placed any orders yet.";
+                return;
+            }
+
+            ordersMessage.style.display = "none";
+
+            orders.forEach(order => {
+                ordersList.appendChild(createOrderCard(order));
+            });
+
+        } catch (error) {
+            console.error("Orders loading error:", error);
+
+            ordersMessage.style.display = "block";
+            ordersMessage.textContent =
+                error.message || "Unable to load orders. Please try again.";
+        }
+    }
+
+    // Create Order Card
+    function createOrderCard(order) {
+
+        const card = document.createElement("div");
+        card.className = "order-card";
+
+        const items = Array.isArray(order.items) ? order.items : [];
+        const payment = order.payment || {};
+        const address = order.deliveryAddress || {};
+
+        const totalAmount = Number(
+            order.totalAmount ??
+            order.totalPrice ??
+            payment.totalAmount ??
+            0
+        );
+
+        const status = String(order.orderStatus || "PLACED").toUpperCase();
+
+        // Food Items
+        const itemHTML = items.length > 0
+            ? items.map(item => {
+
+                const food = item.food || {};
+                const foodName = food.name || "Food Item";
+                const quantity = Number(item.quantity || 0);
+                const itemPrice = Number(item.totalPrice || 0);
+                const image = getFoodImage(food);
+
+                const ingredients = Array.isArray(item.ingredients)
+                    ? item.ingredients
+                    : [];
+
+                return `
+                    <div class="order-food-item">
+
+                        <div class="food-image">
+                            ${
+                                image
+                                    ? `<img src="${escapeHTML(image)}"
+                                           alt="${escapeHTML(foodName)}"
+                                           onerror="this.style.display='none'">`
+                                    : `<span>🍽️</span>`
+                            }
+                        </div>
+
+                        <div class="food-details">
+                            <h4>${escapeHTML(foodName)}</h4>
+                            <p>Quantity: ${quantity}</p>
+
+                            ${
+                                ingredients.length
+                                    ? `<small>Ingredients: ${ingredients.map(escapeHTML).join(", ")}</small>`
+                                    : ""
+                            }
+                        </div>
+
+                        <div class="food-price">
+                            ₹${itemPrice.toFixed(2)}
+                        </div>
+
+                    </div>
+                `;
+
+            }).join("")
+            : "<p>Order items unavailable</p>";
+
+        // Delivery Address
+        const addressHTML = address.id
+            ? `
+                <div class="order-address">
+                    <h4>📍 Delivery Address</h4>
+                    <p><strong>${escapeHTML(address.fullName || "")}</strong></p>
+                    <p>${escapeHTML(address.streetAddress || "")}</p>
+                    <p>
+                        ${escapeHTML(address.city || "")},
+                        ${escapeHTML(address.state || "")}
+                        ${escapeHTML(address.postalCode || "")}
+                    </p>
+                    <p>${escapeHTML(address.country || "")}</p>
+                </div>
+            `
+            : `
+                <div class="order-address">
+                    <h4>📍 Delivery Address</h4>
+                    <p>Address information unavailable</p>
+                </div>
+            `;
+
+        // Payment Details
+        const paymentMethod = payment.paymentMethod || "Not available";
+        const paymentStatus = payment.paymentStatus || "Not available";
+
+        // Tracking Timeline
+        const trackingHTML = createTrackingTimeline(status);
+
+        card.innerHTML = `
+
+            <div class="order-header">
+
+                <div>
+                    <h3>Order #${escapeHTML(order.id ?? "")}</h3>
+                    <small>${formatDate(order.createdAt)}</small>
+                </div>
+
+                <span class="order-status ${getStatusClass(status)}">
+                    ${escapeHTML(status.replaceAll("_", " "))}
+                </span>
+
+            </div>
+
+            <div class="order-items">
+                ${itemHTML}
+            </div>
+
+            <div class="order-summary">
+
+                <div>
+                    <span>Total Items</span>
+                    <strong>
+                        ${Number(
+                            order.totalItem ??
+                            items.reduce((sum, item) =>
+                                sum + Number(item.quantity || 0), 0
+                            )
+                        )}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Payment Method</span>
+                    <strong>${escapeHTML(paymentMethod)}</strong>
+                </div>
+
+                <div>
+                    <span>Payment Status</span>
+                    <strong>${escapeHTML(paymentStatus)}</strong>
+                </div>
+
+            </div>
+
+            ${trackingHTML}
+
+            ${addressHTML}
+
+            <div class="order-footer">
+                <span class="order-total">
+                    Total: ₹${totalAmount.toFixed(2)}
+                </span>
+            </div>
+        `;
+
+        return card;
+    }
+
+    // Create Tracking Timeline
+    function createTrackingTimeline(status) {
+
+        if (status === "CANCELLED") {
+            return `
+                <div class="order-tracking cancelled-tracking">
+                    <h4>Order Tracking</h4>
+                    <p>❌ This order has been cancelled.</p>
+                </div>
+            `;
+        }
+
+        const steps = [
+            {
+                status: "PLACED",
+                title: "Order Placed",
+                description: "Your order has been received"
+            },
+            {
+                status: "PREPARING",
+                title: "Preparing",
+                description: "Restaurant is preparing your food"
+            },
+            {
+                status: "OUT_FOR_DELIVERY",
+                title: "Out for Delivery",
+                description: "Your order is on the way"
+            },
+            {
+                status: "DELIVERED",
+                title: "Delivered",
+                description: "Your order has been delivered"
+            }
+        ];
+
+        // Status mapping
+        const statusMap = {
+            "PENDING": 0,
+            "PLACED": 0,
+            "CONFIRMED": 0,
+            "ACCEPTED": 0,
+            "PREPARING": 1,
+            "READY_FOR_PICKUP": 1,
+            "OUT_FOR_DELIVERY": 2,
+            "DELIVERED": 3
+        };
+
+        const currentStep = statusMap[status] ?? 0;
+
+        return `
+            <div class="order-tracking">
+
+                <h4>Order Tracking</h4>
+
+                <div class="tracking-timeline">
+
+                    ${steps.map((step, index) => {
+
+                        let stepClass = "upcoming";
+
+                        if (index < currentStep) {
+                            stepClass = "completed";
+                        } else if (index === currentStep) {
+                            stepClass = "current";
+                        }
+
+                        return `
+                            <div class="tracking-step ${stepClass}">
+
+                                <div class="tracking-circle">
+                                    ${index < currentStep ? "✓" : index + 1}
+                                </div>
+
+                                <div class="tracking-info">
+                                    <strong>${step.title}</strong>
+                                    <small>${step.description}</small>
+                                </div>
+
+                            </div>
+                        `;
+
+                    }).join("")}
+
+                </div>
+
+            </div>
+        `;
+    }
+
+    // Get Food Image
+    function getFoodImage(food) {
+
+        const images = food.images;
+
+        if (Array.isArray(images)) {
+            return images.find(image =>
+                typeof image === "string" && image.trim()
+            ) || "";
+        }
+
+        if (typeof images === "string") {
+            return images.trim();
+        }
+
+        return "";
+    }
+
+    // Order Status Color
+    function getStatusClass(status) {
+
+        if (status === "DELIVERED") return "status-delivered";
+        if (status === "CANCELLED") return "status-cancelled";
+        if (status === "PREPARING") return "status-preparing";
+        if (status === "OUT_FOR_DELIVERY") return "status-delivery";
+
+        return "status-pending";
+    }
+
+    // Format Date
+    function formatDate(value) {
+
+        if (!value) return "Date not available";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date not available";
+        }
+
+        return date.toLocaleString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    // Prevent HTML Injection
+    function escapeHTML(value) {
+
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+    }
+
+    // Start
+    loadOrders();
+
+});
