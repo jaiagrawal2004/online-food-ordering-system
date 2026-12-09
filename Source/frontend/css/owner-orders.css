@@ -645,3 +645,289 @@ body {
         justify-content: flex-start;
     }
 }
+
+
+.btn-completed {
+    background: #198754;
+    color: #ffffff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-completed:hover {
+    background: #146c43;
+}
+
+.btn-completed:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   OWNER ORDERS JAVASCRIPT CLASS COMPATIBILITY
+========================================== */
+
+.owner-order-card {
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 21px;
+    margin-bottom: 18px;
+    transition: 0.2s ease;
+}
+
+.owner-order-card:hover {
+    border-color: #f5b49b;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.owner-order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.owner-order-header h3 {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.owner-order-header small {
+    font-size: 12px;
+    color: #999999;
+}
+
+.owner-customer-details,
+.owner-payment-details,
+.owner-delivery-address {
+    padding: 17px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.owner-customer-details h4,
+.owner-order-items h4,
+.owner-delivery-address h4 {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.owner-customer-details p,
+.owner-payment-details p,
+.owner-delivery-address p {
+    font-size: 13px;
+    color: #666666;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.owner-order-items {
+    padding: 17px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.owner-order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px dashed #eeeeee;
+    font-size: 13px;
+}
+
+.owner-order-item:last-child {
+    border-bottom: none;
+}
+
+.owner-order-item strong {
+    white-space: nowrap;
+}
+
+/* STATUS BADGES */
+
+.order-status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff3d8;
+    color: #a66a00;
+}
+
+.status-confirmed {
+    background: #e5f0ff;
+    color: #1763b1;
+}
+
+.status-preparing {
+    background: #f0e9ff;
+    color: #7041b5;
+}
+
+.status-ready {
+    background: #e2f7eb;
+    color: #19834a;
+}
+
+.status-rejected {
+    background: #ffe8e8;
+    color: #c62828;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* ORDER FOOTER */
+
+.owner-order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 17px;
+}
+
+.owner-order-footer h3 {
+    color: #f15a24;
+    font-size: 21px;
+}
+
+/* ACTION BUTTONS */
+
+.owner-order-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.status-btn {
+    border: none;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.status-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.confirm-btn {
+    background: #e3f6e9;
+    color: #18813c;
+}
+
+.confirm-btn:hover {
+    background: #c9eed5;
+}
+
+.reject-btn {
+    background: #ffe8e8;
+    color: #c62828;
+}
+
+.reject-btn:hover {
+    background: #ffd2d2;
+}
+
+.prepare-btn {
+    background: #eee6ff;
+    color: #7041b5;
+}
+
+.prepare-btn:hover {
+    background: #dfd1ff;
+}
+
+.ready-btn {
+    background: #e2f7eb;
+    color: #19834a;
+}
+
+.ready-btn:hover {
+    background: #c9eed8;
+}
+
+.complete-btn {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.complete-btn:hover {
+    background: #166534;
+}
+
+/* LOADING AND EMPTY */
+
+.empty-orders {
+    text-align: center;
+    padding: 45px 15px;
+    color: #888888;
+}
+
+.empty-orders h3 {
+    color: #444444;
+    margin-bottom: 8px;
+}
+
+.empty-orders p {
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.empty-orders button {
+    background: #f15a24;
+    color: #ffffff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .owner-order-card {
+        padding: 14px;
+    }
+
+    .owner-order-header {
+        align-items: flex-start;
+    }
+
+    .owner-order-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .owner-order-actions {
+        width: 100%;
+    }
+
+    .status-btn {
+        flex: 1;
+    }
+}
+.message[hidden],
+.loading-state[hidden],
+.empty-state[hidden] {
+    display: none !important;
+}

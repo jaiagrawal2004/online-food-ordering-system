@@ -271,7 +271,6 @@ public class OrderController {
                     "This order is already in a final status");
         }
 
-        // Validate status transitions
         if ("CONFIRMED".equals(newStatus)) {
 
             if (!"PLACED".equalsIgnoreCase(currentStatus)
@@ -396,16 +395,19 @@ public class OrderController {
 
         String currentStatus = requestedOrder.getOrderStatus();
 
+        // Owner allowed statuses
         if (!newStatus.equals("CONFIRMED")
                 && !newStatus.equals("REJECTED")
                 && !newStatus.equals("PREPARING")
-                && !newStatus.equals("READY_FOR_PICKUP")) {
+                && !newStatus.equals("READY_FOR_PICKUP")
+                && !newStatus.equals("COMPLETED")) {
 
             throw new OrderException(
                     "Allowed statuses: CONFIRMED, REJECTED, "
-                            + "PREPARING, READY_FOR_PICKUP");
+                            + "PREPARING, READY_FOR_PICKUP, COMPLETED");
         }
 
+        // CONFIRMED
         if ("CONFIRMED".equals(newStatus)) {
 
             if (!"PLACED".equalsIgnoreCase(currentStatus)
@@ -415,6 +417,7 @@ public class OrderController {
                         "Only placed or pending orders can be confirmed");
             }
 
+        // REJECTED
         } else if ("REJECTED".equals(newStatus)) {
 
             if (!"PLACED".equalsIgnoreCase(currentStatus)
@@ -425,6 +428,7 @@ public class OrderController {
                         "This order cannot be rejected at its current stage");
             }
 
+        // PREPARING
         } else if ("PREPARING".equals(newStatus)) {
 
             if (!"CONFIRMED".equalsIgnoreCase(currentStatus)) {
@@ -433,12 +437,22 @@ public class OrderController {
                         "Only confirmed orders can be prepared");
             }
 
+        // READY FOR PICKUP
         } else if ("READY_FOR_PICKUP".equals(newStatus)) {
 
             if (!"PREPARING".equalsIgnoreCase(currentStatus)) {
 
                 throw new OrderException(
                         "Order must be preparing before it is ready for pickup");
+            }
+
+        // COMPLETED
+        } else if ("COMPLETED".equals(newStatus)) {
+
+            if (!"READY_FOR_PICKUP".equalsIgnoreCase(currentStatus)) {
+
+                throw new OrderException(
+                        "Order must be ready for pickup before completion");
             }
         }
 
