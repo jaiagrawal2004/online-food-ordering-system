@@ -1,76 +1,136 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Pending Orders | FoodieHub</title>
-
-    <link rel="stylesheet" href="../css/style.css">
-    <link rel="stylesheet" href="../css/owner-pending-orders.css">
+    <title>Order Management | FoodieHub</title>
+    <link rel="stylesheet" href="../css/owner-orders.css">
 </head>
-
 <body>
 
-    <!-- Navbar -->
-    <header>
-        <h2>FoodieHub</h2>
+<div class="owner-layout">
 
-        <nav>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="orders.html" class="active">Pending Orders</a>
-            <a href="restaurant.html">Restaurant</a>
-            <button type="button" id="logoutBtn">Logout</button>
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">🍔</span>
+            <span>FoodieHub</span>
+        </div>
+
+        <p class="sidebar-label">RESTAURANT OWNER</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">📊 Dashboard</a>
+            <a href="restaurant.html">🏪 My Restaurant</a>
+            <a href="food-menu.html">🍽️ Food Menu</a>
+            <a href="categories.html">📂 Categories</a>
+            <a href="orders.html" class="active">📦 Orders</a>
         </nav>
-    </header>
 
-    <!-- Main Content -->
-    <main class="owner-orders-container">
+        <div class="sidebar-bottom">
+            <a href="dashboard.html">← Back to Dashboard</a>
+        </div>
+    </aside>
 
-        <section class="orders-heading">
+    <main class="main-content">
+
+        <header class="topbar">
             <div>
-                <h1>Pending Orders</h1>
-                <p>View, accept and reject customer orders.</p>
+                <h1>Order Management</h1>
+                <p>View and manage your restaurant orders</p>
             </div>
 
-            <button type="button" id="refreshBtn" class="refresh-btn">
-                ↻ Refresh Orders
-            </button>
+            <button class="primary-btn" id="refreshBtn">↻ Refresh Orders</button>
+        </header>
+
+        <div id="message" class="message" hidden></div>
+
+        <!-- STATS -->
+        <section class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div>
+                    <p>Total Orders</p>
+                    <h2 id="totalOrders">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🆕</div>
+                <div>
+                    <p>New Orders</p>
+                    <h2 id="newOrders">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👨‍🍳</div>
+                <div>
+                    <p>Preparing</p>
+                    <h2 id="preparingOrders">0</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div>
+                    <p>Ready for Pickup</p>
+                    <h2 id="readyOrders">0</h2>
+                </div>
+            </div>
         </section>
 
-        <!-- Order Statistics -->
-        <section class="order-stats">
+        <!-- ORDERS -->
+        <section class="orders-section">
 
-            <div class="stat-card">
-                <span>Pending Orders</span>
-                <h2 id="pendingCount">0</h2>
+            <div class="section-header">
+                <div>
+                    <h2>Your Orders</h2>
+                    <p>Review customer orders and update their status.</p>
+                </div>
             </div>
 
-            <div class="stat-card">
-                <span>Accepted Orders</span>
-                <h2 id="acceptedCount">0</h2>
+            <div class="filters">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search by order ID or customer..."
+                    >
+                </div>
+
+                <select id="statusFilter">
+                    <option value="">All Orders</option>
+                    <option value="PLACED">Placed</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="REJECTED">Rejected</option>
+                    <option value="PREPARING">Preparing</option>
+                    <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+                    <option value="CANCELLED">Cancelled</option>
+                    <option value="COMPLETED">Completed</option>
+                </select>
             </div>
 
-            <div class="stat-card">
-                <span>Rejected Orders</span>
-                <h2 id="rejectedCount">0</h2>
-            </div>
-
-        </section>
-
-        <!-- Orders Message and List -->
-        <section id="ordersContainer" class="owner-orders-list">
-            <div class="empty-orders">
+            <div id="loading" class="loading-state" hidden>
                 Loading orders...
             </div>
+
+            <div id="emptyState" class="empty-state" hidden>
+                <div class="empty-icon">📦</div>
+                <h3>No Orders Found</h3>
+                <p>New customer orders will appear here.</p>
+            </div>
+
+            <div id="orderContainer" class="order-list"></div>
+
         </section>
 
     </main>
+</div>
 
-    <!-- JavaScript -->
-    <script src="../js/api.js"></script>
-    <script src="../js/owner-pending-orders.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/owner-orders.js"></script>
 
 </body>
 </html>
