@@ -5,10 +5,6 @@
    Base URL: http://localhost:5454
 ===================================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-    initializeOwnerDashboard();
-});
-
 const OWNER_API = {
     orders: "/api/owner/orders",
 
@@ -17,8 +13,13 @@ const OWNER_API = {
 };
 
 let ownerOrders = [];
+let dashboardLoading = false;
 
 /* ================= INITIALIZATION ================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+    initializeOwnerDashboard();
+});
 
 function initializeOwnerDashboard() {
     const token = sessionStorage.getItem("token");
@@ -38,10 +39,63 @@ function initializeOwnerDashboard() {
         return;
     }
 
+    initializeTheme();
     initializeSidebar();
     initializeLogout();
+    initializeProfileDropdown();
+    initializeNotificationDropdown();
+    initializeRefresh();
     initializeRestaurantStatus();
+
     loadOwnerDashboard();
+}
+
+/* ================= THEME ================= */
+
+function initializeTheme() {
+    let savedTheme = localStorage.getItem("foodiehub-theme");
+
+    if (!["light", "dark"].includes(savedTheme)) {
+        savedTheme = "light";
+    }
+
+    applyTheme(savedTheme);
+
+    const themeButton = document.getElementById("themeToggle");
+
+    if (!themeButton) return;
+
+    updateThemeButton(themeButton, savedTheme);
+
+    themeButton.addEventListener("click", () => {
+        const currentTheme =
+            document.documentElement.getAttribute("data-theme") || "light";
+
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+        applyTheme(newTheme);
+        updateThemeButton(themeButton, newTheme);
+
+        localStorage.setItem("foodiehub-theme", newTheme);
+    });
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+}
+
+function updateThemeButton(button, theme) {
+    button.textContent = theme === "dark" ? "☀️" : "🌙";
+
+    button.setAttribute(
+        "aria-label",
+        theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+    );
+
+    button.setAttribute(
+        "title",
+        theme === "dark" ? "Light mode" : "Dark mode"
+    );
 }
 
 /* ================= SIDEBAR ================= */
@@ -49,30 +103,206 @@ function initializeOwnerDashboard() {
 function initializeSidebar() {
     const menuButton = document.getElementById("menuButton");
     const sidebar = document.getElementById("ownerSidebar");
+    const collapseButton = document.getElementById("sidebarCollapseButton");
 
     if (menuButton && sidebar) {
-        menuButton.addEventListener("click", () => {
+        menuButton.addEventListener("click", (event) => {
+            event.stopPropagation();
+
             sidebar.classList.toggle("show");
         });
     }
+
+    if (collapseButton) {
+        collapseButton.addEventListener("click", () => {
+            if (window.innerWidth <= 700) return;
+
+            document.body.classList.toggle("sidebar-collapsed");
+
+            const collapsed =
+                document.body.classList.contains("sidebar-collapsed");
+
+            localStorage.setItem(
+                "foodiehub-sidebar-collapsed",
+                String(collapsed)
+            );
+        });
+    }
+
+    const savedCollapsed =
+        localStorage.getItem("foodiehub-sidebar-collapsed") === "true";
+
+    if (savedCollapsed && window.innerWidth > 700) {
+        document.body.classList.add("sidebar-collapsed");
+    }
+
+    document.addEventListener("click", (event) => {
+        if (
+            window.innerWidth <= 700 &&
+            sidebar &&
+            menuButton &&
+            !sidebar.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
+            sidebar.classList.remove("show");
+        }
+    });
+
+    if (sidebar) {
+        sidebar.querySelectorAll(".sidebar-link").forEach(link => {
+            link.addEventListener("click", () => {
+                if (window.innerWidth <= 700) {
+                    sidebar.classList.remove("show");
+                }
+            });
+        });
+    }
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 700 && sidebar) {
+            sidebar.classList.remove("show");
+
+            const saved =
+                localStorage.getItem("foodiehub-sidebar-collapsed") === "true";
+
+            document.body.classList.toggle("sidebar-collapsed", saved);
+        }
+    });
 }
 
 /* ================= LOGOUT ================= */
 
 function initializeLogout() {
-    const logoutButton = document.getElementById("logoutButton");
+    const logoutButtons = [
+        document.getElementById("logoutButton"),
+        document.getElementById("profileLogoutButton")
+    ].filter(Boolean);
 
-    if (!logoutButton) return;
+    logoutButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            const confirmed = window.confirm(
+                "Are you sure you want to logout?"
+            );
 
-    logoutButton.addEventListener("click", () => {
-        if (typeof ApiService !== "undefined") {
-            ApiService.clearToken();
-        } else {
+            if (!confirmed) return;
+
+            if (
+                typeof ApiService !== "undefined" &&
+                typeof ApiService.clearToken === "function"
+            ) {
+                ApiService.clearToken();
+            }
+
             sessionStorage.removeItem("token");
             sessionStorage.removeItem("role");
-        }
 
-        window.location.href = "../login.html";
+            window.location.href = "../login.html";
+        });
+    });
+}
+
+/* ================= PROFILE DROPDOWN ================= */
+
+function initializeProfileDropdown() {
+    const profileButton = document.getElementById("profileButton");
+    const profileDropdown = document.querySelector(".profile-dropdown");
+
+    if (!profileButton || !profileDropdown) return;
+
+    profileButton.setAttribute("aria-expanded", "false");
+
+    profileButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+
+        const isOpen = profileDropdown.classList.toggle("show");
+
+        profileButton.setAttribute("aria-expanded", String(isOpen));
+
+        closeNotificationDropdown();
+    });
+
+    document.addEventListener("click", (event) => {
+        if (
+            !profileDropdown.contains(event.target) &&
+            !profileButton.contains(event.target)
+        ) {
+            profileDropdown.classList.remove("show");
+            profileButton.setAttribute("aria-expanded", "false");
+        }
+    });
+}
+
+/* ================= NOTIFICATIONS ================= */
+
+function initializeNotificationDropdown() {
+    const notificationButton =
+        document.getElementById("notificationButton");
+
+    const notificationDropdown =
+        document.querySelector(".notification-dropdown");
+
+    if (!notificationButton || !notificationDropdown) return;
+
+    notificationButton.setAttribute("aria-expanded", "false");
+
+    notificationButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+
+        const isOpen = notificationDropdown.classList.toggle("show");
+
+        notificationButton.setAttribute("aria-expanded", String(isOpen));
+
+        closeProfileDropdown();
+    });
+
+    document.addEventListener("click", (event) => {
+        if (
+            !notificationDropdown.contains(event.target) &&
+            !notificationButton.contains(event.target)
+        ) {
+            notificationDropdown.classList.remove("show");
+            notificationButton.setAttribute("aria-expanded", "false");
+        }
+    });
+}
+
+function closeProfileDropdown() {
+    const dropdown = document.querySelector(".profile-dropdown");
+    const button = document.getElementById("profileButton");
+
+    if (dropdown) dropdown.classList.remove("show");
+
+    if (button) button.setAttribute("aria-expanded", "false");
+}
+
+function closeNotificationDropdown() {
+    const dropdown = document.querySelector(".notification-dropdown");
+    const button = document.getElementById("notificationButton");
+
+    if (dropdown) dropdown.classList.remove("show");
+
+    if (button) button.setAttribute("aria-expanded", "false");
+}
+
+/* ================= REFRESH ================= */
+
+function initializeRefresh() {
+    const refreshButton = document.getElementById("refreshButton");
+
+    if (!refreshButton) return;
+
+    refreshButton.addEventListener("click", async () => {
+        if (dashboardLoading) return;
+
+        refreshButton.disabled = true;
+        refreshButton.classList.add("is-loading");
+
+        try {
+            await loadOwnerDashboard();
+        } finally {
+            refreshButton.disabled = false;
+            refreshButton.classList.remove("is-loading");
+        }
     });
 }
 
@@ -86,17 +316,30 @@ function initializeRestaurantStatus() {
 
     statusCheckbox.addEventListener("change", () => {
         statusMessage.textContent =
-            "Restaurant availability API is not connected yet.";
+            "Display toggle only. Backend availability update is not connected.";
 
-        // UI-only toggle. No backend update is performed.
+        statusMessage.classList.remove("success", "error");
     });
 }
 
 /* ================= LOAD DASHBOARD ================= */
 
 async function loadOwnerDashboard() {
+    if (dashboardLoading) return;
+
+    dashboardLoading = true;
+
     try {
-        showDashboardMessage("Loading dashboard...");
+        showDashboardMessage("Loading dashboard...", "loading");
+
+        if (
+            typeof ApiService === "undefined" ||
+            typeof ApiService.get !== "function"
+        ) {
+            throw new Error(
+                "ApiService is not available. Please check api.js."
+            );
+        }
 
         const response = await ApiService.get(OWNER_API.orders);
 
@@ -111,8 +354,12 @@ async function loadOwnerDashboard() {
         console.error("Owner dashboard error:", error);
 
         showDashboardMessage(
-            "Unable to load orders. Check backend and API response."
+            error.message || "Unable to load orders. Please try again.",
+            "error"
         );
+
+    } finally {
+        dashboardLoading = false;
     }
 }
 
@@ -127,20 +374,17 @@ function extractOrders(response) {
         return [];
     }
 
-    if (Array.isArray(response.content)) {
-        return response.content;
-    }
+    const possibleArrays = [
+        response.content,
+        response.orders,
+        response.data,
+        response.result
+    ];
 
-    if (Array.isArray(response.orders)) {
-        return response.orders;
-    }
-
-    if (Array.isArray(response.data)) {
-        return response.data;
-    }
-
-    if (Array.isArray(response.result)) {
-        return response.result;
+    for (const item of possibleArrays) {
+        if (Array.isArray(item)) {
+            return item;
+        }
     }
 
     return [];
@@ -154,20 +398,14 @@ function updateDashboardStatistics(orders) {
     const pendingOrders = orders.filter(order => {
         const status = getOrderStatus(order);
 
-        return [
-            "PENDING",
-            "PLACED"
-        ].includes(status);
+        return ["PENDING", "PLACED"].includes(status);
     }).length;
 
     const totalEarnings = orders
         .filter(order => {
             const status = getOrderStatus(order);
 
-            return ![
-                "REJECTED",
-                "CANCELLED"
-            ].includes(status);
+            return !["REJECTED", "CANCELLED"].includes(status);
         })
         .reduce((total, order) => {
             return total + getOrderAmount(order);
@@ -177,7 +415,7 @@ function updateDashboardStatistics(orders) {
     setText("pendingOrders", pendingOrders);
     setText("totalEarnings", formatCurrency(totalEarnings));
 
-    // Food count requires a confirmed food-list API.
+    // Food count will be connected after verifying the food-list API.
     setText("totalFoods", "--");
 }
 
@@ -200,9 +438,7 @@ function renderRecentOrders(orders) {
     }
 
     const recentOrders = [...orders]
-        .sort((a, b) => {
-            return getOrderDate(b) - getOrderDate(a);
-        })
+        .sort((a, b) => getOrderDate(b) - getOrderDate(a))
         .slice(0, 5);
 
     tableBody.innerHTML = recentOrders.map(order => {
@@ -217,7 +453,7 @@ function renderRecentOrders(orders) {
                 <td>${escapeHTML(customer)}</td>
                 <td>${formatCurrency(amount)}</td>
                 <td>
-                    <span class="order-status ${getStatusClass(status)}">
+                    <span class="status-badge ${getStatusClass(status)}">
                         ${escapeHTML(status || "UNKNOWN")}
                     </span>
                 </td>
@@ -278,26 +514,20 @@ function getOrderDate(order) {
 function getStatusClass(status) {
     const normalized = String(status).toUpperCase();
 
-    if (normalized === "CONFIRMED" || normalized === "ACCEPTED") {
+    if (["CONFIRMED", "ACCEPTED", "COMPLETED"].includes(normalized)) {
         return "status-accepted";
     }
 
-    if (normalized === "REJECTED" || normalized === "CANCELLED") {
+    if (["REJECTED", "CANCELLED"].includes(normalized)) {
         return "status-rejected";
     }
 
-    if (
-        normalized === "PENDING" ||
-        normalized === "PLACED"
-    ) {
+    if (["PENDING", "PLACED"].includes(normalized)) {
         return "status-pending";
     }
 
-    if (
-        normalized === "PREPARING" ||
-        normalized === "READY_FOR_PICKUP"
-    ) {
-        return "status-processing";
+    if (["PREPARING", "READY_FOR_PICKUP"].includes(normalized)) {
+        return "status-preparing";
     }
 
     return "status-default";
@@ -338,6 +568,7 @@ async function updateOwnerOrderStatus(orderId, status) {
         console.error("Order status update error:", error);
 
         alert(
+            error.message ||
             "Unable to update order status. Please check backend logs."
         );
     }
@@ -370,15 +601,36 @@ function escapeHTML(value) {
         .replaceAll("'", "&#039;");
 }
 
-function showDashboardMessage(message) {
+/* ================= DASHBOARD MESSAGES ================= */
+
+function showDashboardMessage(message, type = "error") {
     const tableBody = document.getElementById("recentOrders");
 
     if (!tableBody) return;
 
+    let content = escapeHTML(message);
+
+    if (type === "loading") {
+        content = `
+            <div class="loading-state">
+                <div class="loading-spinner"></div>
+                ${escapeHTML(message)}
+            </div>
+        `;
+    }
+
+    if (type === "error") {
+        content = `
+            <div class="error-state">
+                ${escapeHTML(message)}
+            </div>
+        `;
+    }
+
     tableBody.innerHTML = `
         <tr>
             <td colspan="4" class="empty-table">
-                ${escapeHTML(message)}
+                ${content}
             </td>
         </tr>
     `;

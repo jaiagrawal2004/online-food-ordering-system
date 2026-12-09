@@ -1,4 +1,10 @@
 
+/* =====================================================
+   FOODIEHUB - CENTRAL API SERVICE
+   Backend: Spring Boot
+   Base URL: http://localhost:5454
+===================================================== */
+
 const API_BASE_URL = "http://localhost:5454";
 
 // ==========================================
@@ -29,31 +35,54 @@ const API = {
 
 const ApiService = {
 
+    // GET JWT TOKEN
     getToken() {
         return sessionStorage.getItem("token");
     },
 
+    // SAVE JWT TOKEN
     setToken(token) {
+        if (!token) {
+            throw new Error("Invalid authentication token.");
+        }
+
         sessionStorage.setItem("token", token);
     },
 
+    // CLEAR JWT TOKEN
     clearToken() {
         sessionStorage.removeItem("token");
         sessionStorage.removeItem("role");
     },
 
+    // ======================================
+    // CENTRAL REQUEST HANDLER
+    // ======================================
+
     async request(endpoint, options = {}) {
 
         const headers = {
+            Accept: "application/json",
             ...options.headers
         };
 
-        // JSON Content-Type only when request has a body
-        if (options.body) {
-            headers["Content-Type"] = "application/json";
+        const body = options.body;
+
+        // Handle JSON and FormData separately
+        if (body !== undefined && body !== null) {
+
+            if (body instanceof FormData) {
+                // Browser automatically sets multipart boundary.
+                delete headers["Content-Type"];
+            } else if (
+                typeof body === "string" &&
+                !headers["Content-Type"]
+            ) {
+                headers["Content-Type"] = "application/json";
+            }
         }
 
-        // JWT Authentication
+        // JWT AUTHENTICATION
         const token = this.getToken();
 
         if (token) {
@@ -74,86 +103,150 @@ const ApiService = {
 
         } catch (error) {
 
+            console.error("Network error:", error);
+
             throw new Error(
-                "Backend connection failed. Please check Spring Boot server and CORS configuration."
+                "Backend connection failed. Check Spring Boot server, API URL and CORS configuration."
             );
         }
 
-        // Handle HTTP errors
+        // ==================================
+        // HANDLE HTTP ERRORS
+        // ==================================
+
         if (!response.ok) {
 
-            const message = await response.text();
+            const errorText = await response.text();
+
+            let errorMessage = errorText;
+
+            try {
+                const errorJson = JSON.parse(errorText);
+
+                errorMessage =
+                    errorJson.message ||
+                    errorJson.error ||
+                    errorJson.detail ||
+                    errorText;
+
+            } catch {
+                // Response was not JSON.
+            }
 
             if (response.status === 401) {
                 throw new Error(
-                    message || "Unauthorized. Please login again."
+                    errorMessage || "Unauthorized. Please login again."
                 );
             }
 
             if (response.status === 403) {
                 throw new Error(
-                    message || "You do not have permission for this action."
+                    errorMessage || "You do not have permission for this action."
+                );
+            }
+
+            if (response.status === 404) {
+                throw new Error(
+                    errorMessage || "Requested API endpoint was not found."
                 );
             }
 
             throw new Error(
-                message || `API Error: ${response.status}`
+                errorMessage || `API Error: ${response.status}`
             );
         }
 
-        // Empty response
-        if (response.status === 204) {
+        // ==================================
+        // HANDLE EMPTY RESPONSE
+        // ==================================
+
+        if (
+            response.status === 204 ||
+            response.status === 205
+        ) {
             return null;
         }
 
-        // Read response
+        // ==================================
+        // HANDLE RESPONSE DATA
+        // ==================================
+
         const contentType =
             response.headers.get("content-type") || "";
 
-        if (contentType.includes("application/json")) {
-            return response.json();
+        const responseText = await response.text();
+
+        if (!responseText) {
+            return null;
         }
 
-        const text = await response.text();
+        if (contentType.includes("application/json")) {
+            try {
+                return JSON.parse(responseText);
+            } catch {
+                throw new Error("Invalid JSON response received from backend.");
+            }
+        }
 
-        return text || null;
+        return responseText;
     },
 
-    // GET
+    // ======================================
+    // GET REQUEST
+    // ======================================
+
     get(endpoint) {
         return this.request(endpoint, {
             method: "GET"
         });
     },
 
-    // POST
+    // ======================================
+    // POST REQUEST
+    // ======================================
+
     post(endpoint, data) {
         return this.request(endpoint, {
             method: "POST",
-            body: JSON.stringify(data)
+            body: data instanceof FormData
+                ? data
+                : JSON.stringify(data)
         });
     },
 
-    // PUT
+    // ======================================
+    // PUT REQUEST
+    // ======================================
+
     put(endpoint, data) {
         return this.request(endpoint, {
             method: "PUT",
-            body: JSON.stringify(data)
+            body: data instanceof FormData
+                ? data
+                : JSON.stringify(data)
         });
     },
 
-        // DELETE
+    // ======================================
+    // DELETE REQUEST
+    // ======================================
+
     delete(endpoint) {
         return this.request(endpoint, {
             method: "DELETE"
         });
     },
 
-    // PATCH
+    // ======================================
+    // PATCH REQUEST
+    // ======================================
+
     patch(endpoint, data) {
         return this.request(endpoint, {
             method: "PATCH",
-            body: JSON.stringify(data)
+            body: data instanceof FormData
+                ? data
+                : JSON.stringify(data)
         });
     }
 
