@@ -27,6 +27,7 @@ public class FoodServiceImplementation implements FoodService {
         this.foodRepository = foodRepository;
     }
 
+    // CREATE FOOD
     @Override
     @Transactional
     public Food createFood(
@@ -40,21 +41,26 @@ public class FoodServiceImplementation implements FoodService {
         food.setFoodCategory(category);
         food.setCreationDate(new Date());
         food.setDescription(req.getDescription());
+
         food.setImages(
-                req.getImages() != null ? req.getImages() : new ArrayList<>()
+                req.getImages() != null
+                        ? req.getImages()
+                        : new ArrayList<>()
         );
+
         food.setName(req.getName());
         food.setPrice(req.getPrice());
         food.setSeasonal(req.isSeasonal());
         food.setVegetarian(req.isVegetarian());
+
         food.setIngredients(
                 req.getIngredients() != null
                         ? req.getIngredients()
                         : new ArrayList<>()
         );
+
         food.setRestaurant(restaurant);
 
-        // Newly created food is available by default.
         food.setAvailable(true);
 
         Food savedFood = foodRepository.save(food);
@@ -68,6 +74,7 @@ public class FoodServiceImplementation implements FoodService {
         return savedFood;
     }
 
+    // DELETE FOOD
     @Override
     @Transactional
     public void deleteFood(Long foodId) throws FoodException {
@@ -83,9 +90,11 @@ public class FoodServiceImplementation implements FoodService {
         }
 
         food.setRestaurant(null);
+
         foodRepository.delete(food);
     }
 
+    // GET RESTAURANT FOODS
     @Override
     public List<Food> getRestaurantsFood(
             Long restaurantId,
@@ -117,28 +126,36 @@ public class FoodServiceImplementation implements FoodService {
         return foods;
     }
 
+    // VEGETARIAN FILTER
     private List<Food> filterByVegetarian(List<Food> foods) {
+
         return foods.stream()
                 .filter(Food::isVegetarian)
                 .collect(Collectors.toList());
     }
 
+    // NON-VEGETARIAN FILTER
     private List<Food> filterByNonveg(List<Food> foods) {
+
         return foods.stream()
                 .filter(food -> !food.isVegetarian())
                 .collect(Collectors.toList());
     }
 
+    // SEASONAL FILTER
     private List<Food> filterBySeasonal(List<Food> foods) {
+
         return foods.stream()
                 .filter(Food::isSeasonal)
                 .collect(Collectors.toList());
     }
 
+    // CATEGORY FILTER
     private List<Food> filterByFoodCategory(
             List<Food> foods,
             String foodCategory
     ) {
+
         return foods.stream()
                 .filter(food ->
                         food.getFoodCategory() != null
@@ -149,25 +166,33 @@ public class FoodServiceImplementation implements FoodService {
                 .collect(Collectors.toList());
     }
 
+    // SEARCH FOOD
     @Override
     public List<Food> searchFood(String keyword) {
+
         if (keyword == null || keyword.isBlank()) {
             return new ArrayList<>();
         }
 
-        return foodRepository.searchByNameOrCategory(keyword.trim());
+        return foodRepository.searchByNameOrCategory(
+                keyword.trim()
+        );
     }
 
+    // UPDATE FOOD AVAILABILITY
     @Override
     @Transactional
-    public Food updateAvailibilityStatus(Long id) throws FoodException {
+    public Food updateAvailibilityStatus(Long id)
+            throws FoodException {
 
         Food food = findFoodById(id);
+
         food.setAvailable(!food.isAvailable());
 
         return foodRepository.save(food);
     }
 
+    // UPDATE FOOD DETAILS
     @Override
     @Transactional
     public Food updateFood(
@@ -184,6 +209,7 @@ public class FoodServiceImplementation implements FoodService {
         food.setPrice(req.getPrice());
         food.setFoodCategory(category);
         food.setRestaurant(restaurant);
+
         food.setVegetarian(req.isVegetarian());
         food.setSeasonal(req.isSeasonal());
 
@@ -198,6 +224,7 @@ public class FoodServiceImplementation implements FoodService {
         return foodRepository.save(food);
     }
 
+    // FIND FOOD BY ID
     @Override
     public Food findFoodById(Long foodId) throws FoodException {
 
@@ -210,5 +237,12 @@ public class FoodServiceImplementation implements FoodService {
         throw new FoodException(
                 "Food with id " + foodId + " not found"
         );
+    }
+
+    // GET ALL FOODS - ADMIN
+    @Override
+    public List<Food> getAllFoods() {
+
+        return foodRepository.findAll();
     }
 }

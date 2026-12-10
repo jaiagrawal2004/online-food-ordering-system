@@ -12,14 +12,17 @@ import com.jai.request.CreateFoodRequest;
 
 public interface FoodService {
 
+    // CREATE FOOD
     Food createFood(
             CreateFoodRequest req,
             Category category,
             Restaurant restaurant
     ) throws FoodException, RestaurantException;
 
+    // DELETE FOOD
     void deleteFood(Long foodId) throws FoodException;
 
+    // GET RESTAURANT FOODS
     List<Food> getRestaurantsFood(
             Long restaurantId,
             boolean isVegetarian,
@@ -28,16 +31,23 @@ public interface FoodService {
             String foodCategory
     ) throws FoodException;
 
+    // SEARCH FOOD
     List<Food> searchFood(String keyword);
 
+    // FIND FOOD BY ID
     Food findFoodById(Long foodId) throws FoodException;
 
+    // UPDATE AVAILABILITY
     Food updateAvailibilityStatus(Long foodId) throws FoodException;
 
+    // UPDATE FOOD DETAILS
     Food updateFood(
             Long foodId,
             CreateFoodRequest req,
             Category category,
             Restaurant restaurant
     ) throws FoodException;
+
+    // GET ALL FOODS - ADMIN
+    List<Food> getAllFoods();
 }
