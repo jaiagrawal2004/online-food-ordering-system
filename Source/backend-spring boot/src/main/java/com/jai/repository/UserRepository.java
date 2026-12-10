@@ -8,12 +8,13 @@ import org.springframework.data.jpa.repository.Query;
 import com.jai.model.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
-	
-	
-	
-	@Query("SELECT u FROM User u Where u.status='PENDING'")
-	public List<User> getPenddingRestaurantOwners();
-	
-	public User findByEmail(String username);
 
+    @Query("SELECT u FROM User u WHERE u.status = 'PENDING'")
+    List<User> getPenddingRestaurantOwners();
+
+    User findByEmail(String username);
+
+    // Admin: get only customer users
+    @Query(value = "SELECT * FROM users WHERE role = 'ROLE_CUSTOMER'", nativeQuery = true)
+    List<User> getAllCustomers();
 }

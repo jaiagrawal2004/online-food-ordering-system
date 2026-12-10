@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers | FoodieHub Admin</title>
+    <link rel="stylesheet" href="../css/admin-customers.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <h2 class="logo">Foodie<span>Hub</span></h2>
+
+        <p class="menu-label">MAIN MENU</p>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="restaurants.html">🍽️ Restaurants</a>
+        <a href="customers.html" class="active">👥 Customers</a>
+        <a href="orders.html">📦 Orders</a>
+        <a href="categories.html">📁 Categories</a>
+        <a href="foods.html">🍔 Food Items</a>
+
+        <p class="menu-label">MANAGEMENT</p>
+        <a href="restaurant-owners.html">🏪 Restaurant Owners</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="coupons.html">🎟️ Coupons</a>
+        <a href="payments.html">💳 Payments</a>
+
+        <p class="menu-label">ACCOUNT</p>
+        <a href="profile.html">👤 Profile</a>
+        <a href="#" id="logoutBtn">🚪 Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="top-header">
+            <div>
+                <h1>Customer Management</h1>
+                <p>View and manage all registered customers.</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin Account</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- CUSTOMER STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <p>Total Customers</p>
+                <h2 id="totalCustomers">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <p>Active Customers</p>
+                <h2 id="activeCustomers">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">📋</div>
+                <p>Other Users</p>
+                <h2 id="otherUsers">0</h2>
+            </div>
+
+        </section>
+
+        <!-- CUSTOMER TABLE -->
+        <section class="content-card">
+
+            <div class="section-header">
+                <div>
+                    <h2>All Customers</h2>
+                    <p>
+                        View registered customer information.
+                        Total: <strong id="filteredCustomers">0</strong>
+                    </p>
+                </div>
+
+                <div>
+                    <button type="button" id="refreshBtn" class="refresh-btn">
+                        ↻ Refresh
+                    </button>
+
+                    <button type="button" id="exportCustomers">
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="filter-row">
+
+                <input
+                    type="text"
+                    id="searchCustomer"
+                    placeholder="Search customer name, email or ID..."
+                >
+
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                </select>
+
+                <select id="sortCustomers">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="name-asc">Name A-Z</option>
+                    <option value="name-desc">Name Z-A</option>
+                </select>
+
+                <select id="customersPerPage">
+                    <option value="10">10 per page</option>
+                    <option value="25">25 per page</option>
+                    <option value="50">50 per page</option>
+                </select>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customersTableBody">
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                Loading customers...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <!-- PAGINATION -->
+            <div id="pagination">
+                <button type="button" id="previousPage">
+                    Previous
+                </button>
+
+                <span id="pageInfo">Page 1 of 1</span>
+
+                <button type="button" id="nextPage">
+                    Next
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- CUSTOMER DETAILS MODAL -->
+<div id="customerModal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Customer Details</h2>
+
+            <button
+                type="button"
+                id="closeModalBtn"
+                class="close-btn">
+                ×
+            </button>
+        </div>
+
+        <div id="customerDetails"></div>
+
+    </div>
+
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-customers.js"></script>
+
+</body>
+</html>
