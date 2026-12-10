@@ -580,3 +580,92 @@ tbody tr:last-child td {
         padding: 20px 15px;
     }
 }
+
+/* Additional customer status badges */
+.status-blocked {
+    background: #ffe8e8;
+    color: #c62828;
+}
+
+.status-suspended {
+    background: #fff2d9;
+    color: #a66b00;
+}
+
+.status-unknown {
+    background: #eeeeee;
+    color: #666666;
+}
+
+/* Customer details modal */
+.customer-detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.customer-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: #faf5ef;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+.customer-avatar {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #d69a65;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.customer-detail-header h3 {
+    margin-bottom: 6px;
+}
+
+.customer-detail-header p {
+    color: #858995;
+    overflow-wrap: anywhere;
+}
+
+.customer-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f7f8fb;
+    border-radius: 9px;
+}
+
+.customer-detail-row strong {
+    color: #555d6b;
+}
+
+.customer-detail-row span {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.view-btn {
+    background: #f7eee4;
+    color: #946c42;
+    border: 1px solid #f0dfca;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-btn:hover {
+    background: #d69a65;
+    color: white;
+}

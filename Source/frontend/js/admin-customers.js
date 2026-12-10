@@ -3,7 +3,6 @@
 
 /* =========================================================
    FOODIEHUB - ADMIN CUSTOMERS
-   Food Ordering Application
    Backend: Spring Boot
    API: GET /api/admin/users/customers
 ========================================================= */
@@ -30,7 +29,7 @@ function initializeCustomersPage() {
 
     loadCustomers();
 
-    // Search customers
+    // Search
     const searchInput = document.getElementById("searchCustomer");
 
     if (searchInput) {
@@ -40,13 +39,11 @@ function initializeCustomersPage() {
         });
     }
 
-    // Refresh customers
+    // Refresh
     const refreshButton = document.getElementById("refreshBtn");
 
     if (refreshButton) {
-        refreshButton.addEventListener("click", function () {
-            loadCustomers();
-        });
+        refreshButton.addEventListener("click", loadCustomers);
     }
 
     // Status filter
@@ -82,7 +79,7 @@ function initializeCustomersPage() {
         });
     }
 
-    // Export CSV
+    // CSV export
     const exportButton = document.getElementById("exportCustomers");
 
     if (exportButton) {
@@ -96,7 +93,7 @@ function initializeCustomersPage() {
         closeButton.addEventListener("click", closeCustomerModal);
     }
 
-    // Click outside modal to close
+    // Click outside modal
     const modal = document.getElementById("customerModal");
 
     if (modal) {
@@ -124,7 +121,7 @@ function initializeCustomersPage() {
         });
     }
 
-    // Pagination buttons
+    // Pagination
     const previousButton = document.getElementById("previousPage");
 
     if (previousButton) {
@@ -145,6 +142,7 @@ function initializeCustomersPage() {
 async function loadCustomers() {
 
     const tableBody = document.getElementById("customersTableBody");
+    const refreshButton = document.getElementById("refreshBtn");
 
     if (isLoadingCustomers) {
         return;
@@ -152,10 +150,14 @@ async function loadCustomers() {
 
     isLoadingCustomers = true;
 
+    if (refreshButton) {
+        refreshButton.disabled = true;
+    }
+
     if (tableBody) {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="6" class="loading-cell">
+                <td colspan="6" class="empty-message">
                     Loading customers...
                 </td>
             </tr>
@@ -165,9 +167,7 @@ async function loadCustomers() {
     try {
 
         if (typeof ApiService === "undefined") {
-            throw new Error(
-                "ApiService not found. Check api.js script."
-            );
+            throw new Error("ApiService not found. Check api.js.");
         }
 
         const response = await ApiService.get(
@@ -175,6 +175,8 @@ async function loadCustomers() {
         );
 
         allCustomers = extractCustomerArray(response);
+
+        currentPage = 1;
 
         updateCustomerStatistics();
 
@@ -197,7 +199,7 @@ async function loadCustomers() {
         if (tableBody) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="error-cell">
+                    <td colspan="6" class="empty-message">
                         ${escapeHTML(getErrorMessage(error))}
                     </td>
                 </tr>
@@ -213,7 +215,12 @@ async function loadCustomers() {
         );
 
     } finally {
+
         isLoadingCustomers = false;
+
+        if (refreshButton) {
+            refreshButton.disabled = false;
+        }
     }
 }
 
@@ -251,7 +258,7 @@ function extractCustomerArray(response) {
 }
 
 /* =========================================================
-   CUSTOMER FILTERS
+   FILTER CUSTOMERS
 ========================================================= */
 
 function applyCustomerFilters() {
@@ -264,17 +271,9 @@ function applyCustomerFilters() {
 
     filteredCustomers = allCustomers.filter(function (customer) {
 
-        const name = String(
-            customer.fullName || ""
-        ).toLowerCase();
-
-        const email = String(
-            customer.email || ""
-        ).toLowerCase();
-
-        const id = String(
-            customer.id || ""
-        );
+        const name = String(customer.fullName || "").toLowerCase();
+        const email = String(customer.email || "").toLowerCase();
+        const id = String(customer.id || "");
 
         const status = String(
             customer.status || "NOT SET"
@@ -297,7 +296,6 @@ function applyCustomerFilters() {
     currentPage = 1;
 
     displayCustomers();
-
     updateFilteredCount();
 }
 
@@ -334,7 +332,6 @@ function sortCustomers() {
 /* =========================================================
    DISPLAY CUSTOMERS
 ========================================================= */
-
 
 function displayCustomers() {
 
@@ -404,7 +401,7 @@ function displayCustomers() {
                 <td>
                     <button
                         type="button"
-                        class="view-customer-btn"
+                        class="view-btn"
                         data-customer-id="${escapeHTML(customer.id)}">
                         View Details
                     </button>
@@ -413,18 +410,20 @@ function displayCustomers() {
         `;
     }).join("");
 
-    tableBody.querySelectorAll(".view-customer-btn").forEach(
-        function (button) {
-            button.addEventListener("click", function () {
-                viewCustomer(this.dataset.customerId);
-            });
-        }
-    );
+    // View Details button event listener
+    tableBody.querySelectorAll(".view-btn").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const customerId = this.dataset.customerId;
+
+            viewCustomer(customerId);
+        });
+    });
 
     updatePagination();
     updateFilteredCount();
 }
-
 
 /* =========================================================
    CUSTOMER STATISTICS
@@ -436,26 +435,19 @@ function updateCustomerStatistics() {
 
     const active = allCustomers.filter(function (customer) {
 
-        return String(
-            customer.status || ""
-        ).toUpperCase() === "ACTIVE";
+        return String(customer.status || "").toUpperCase() === "ACTIVE";
 
     }).length;
 
     const inactive = allCustomers.filter(function (customer) {
 
-        return String(
-            customer.status || ""
-        ).toUpperCase() === "INACTIVE";
+        return String(customer.status || "").toUpperCase() === "INACTIVE";
 
     }).length;
 
     const totalElement = document.getElementById("totalCustomers");
-
     const activeElement = document.getElementById("activeCustomers");
-
     const inactiveElement = document.getElementById("inactiveCustomers");
-
     const otherElement = document.getElementById("otherUsers");
 
     if (totalElement) {
@@ -466,13 +458,14 @@ function updateCustomerStatistics() {
         activeElement.textContent = active;
     }
 
-    // Support both old and current HTML
+    // Support current HTML ID
     if (inactiveElement) {
         inactiveElement.textContent = inactive;
     }
 
+    // Your HTML currently uses otherUsers
     if (otherElement) {
-        otherElement.textContent = total - active;
+        otherElement.textContent = inactive;
     }
 }
 
@@ -490,7 +483,7 @@ function updateFilteredCount() {
 }
 
 /* =========================================================
-   STATUS BADGE
+   STATUS BADGES
 ========================================================= */
 
 function getStatusClass(status) {
@@ -527,7 +520,7 @@ function getCustomerPhone(customer) {
 }
 
 /* =========================================================
-   CUSTOMER DETAILS MODAL
+   VIEW CUSTOMER DETAILS
 ========================================================= */
 
 function viewCustomer(customerId) {
@@ -546,7 +539,6 @@ function viewCustomer(customerId) {
     }
 
     const modal = document.getElementById("customerModal");
-
     const details = document.getElementById("customerDetails");
 
     if (!modal || !details) {
@@ -576,7 +568,6 @@ function viewCustomer(customerId) {
                 </div>
 
                 <div>
-
                     <h3>
                         ${escapeHTML(customer.fullName || "Unknown")}
                     </h3>
@@ -584,7 +575,6 @@ function viewCustomer(customerId) {
                     <p>
                         ${escapeHTML(customer.email || "—")}
                     </p>
-
                 </div>
 
             </div>
@@ -620,17 +610,13 @@ function viewCustomer(customerId) {
                 <span class="status-badge ${getStatusClass(status)}">
                     ${escapeHTML(status)}
                 </span>
-
             </div>
 
         </div>
-
     `;
 
     modal.classList.remove("hidden");
-
     modal.style.display = "flex";
-
     modal.setAttribute("aria-hidden", "false");
 }
 
@@ -645,9 +631,7 @@ function closeCustomerModal() {
     if (modal) {
 
         modal.classList.add("hidden");
-
         modal.style.display = "none";
-
         modal.setAttribute("aria-hidden", "true");
     }
 }
@@ -686,13 +670,11 @@ function updatePagination() {
     const pageInfo = document.getElementById("pageInfo");
 
     if (pageInfo) {
-
         pageInfo.textContent =
             `Page ${currentPage} of ${totalPages}`;
     }
 
     const previousButton = document.getElementById("previousPage");
-
     const nextButton = document.getElementById("nextPage");
 
     if (previousButton) {
@@ -706,7 +688,6 @@ function updatePagination() {
     const paginationContainer = document.getElementById("pagination");
 
     if (paginationContainer) {
-
         paginationContainer.style.display =
             filteredCustomers.length > 0 ? "flex" : "none";
     }
@@ -751,7 +732,7 @@ function goToPage(page) {
 }
 
 /* =========================================================
-   CSV EXPORT
+   EXPORT CUSTOMERS CSV
 ========================================================= */
 
 function exportCustomersCSV() {
@@ -812,7 +793,6 @@ function exportCustomersCSV() {
     const link = document.createElement("a");
 
     link.href = url;
-
     link.download = "foodiehub-customers.csv";
 
     document.body.appendChild(link);
@@ -830,7 +810,7 @@ function exportCustomersCSV() {
 }
 
 /* =========================================================
-   SAFE HTML OUTPUT
+   ESCAPE HTML
 ========================================================= */
 
 function escapeHTML(value) {
@@ -838,13 +818,11 @@ function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, function (character) {
 
         const entities = {
-
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
             "'": "&#039;"
-
         };
 
         return entities[character];
@@ -876,7 +854,7 @@ function getErrorMessage(error) {
 }
 
 /* =========================================================
-   NOTIFICATION MESSAGE
+   NOTIFICATION
 ========================================================= */
 
 function showMessage(message, type) {
@@ -892,21 +870,13 @@ function showMessage(message, type) {
         notification.id = "customerNotification";
 
         notification.style.position = "fixed";
-
         notification.style.top = "20px";
-
         notification.style.right = "20px";
-
         notification.style.zIndex = "99999";
-
         notification.style.padding = "12px 20px";
-
         notification.style.borderRadius = "8px";
-
         notification.style.color = "#fff";
-
         notification.style.fontSize = "14px";
-
         notification.style.boxShadow =
             "0 4px 12px rgba(0,0,0,0.2)";
 
@@ -959,23 +929,13 @@ function logoutAdmin() {
 ========================================================= */
 
 window.loadCustomers = loadCustomers;
-
 window.applyCustomerFilters = applyCustomerFilters;
-
 window.sortCustomers = sortCustomers;
-
 window.displayCustomers = displayCustomers;
-
 window.viewCustomer = viewCustomer;
-
 window.closeCustomerModal = closeCustomerModal;
-
 window.previousPage = previousPage;
-
 window.nextPage = nextPage;
-
 window.goToPage = goToPage;
-
 window.exportCustomersCSV = exportCustomersCSV;
-
 window.logoutAdmin = logoutAdmin;
