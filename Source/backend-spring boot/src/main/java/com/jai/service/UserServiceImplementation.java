@@ -10,6 +10,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.jai.Exception.UserException;
 import com.jai.config.JwtProvider;
@@ -41,6 +42,7 @@ public class UserServiceImplementation implements UserService {
         this.javaMailSender = javaMailSender;
     }
 
+    // Find user from JWT
     @Override
     public User findUserProfileByJwt(String jwt) throws UserException {
 
@@ -49,51 +51,79 @@ public class UserServiceImplementation implements UserService {
         User user = userRepository.findByEmail(email);
 
         if (user == null) {
-            throw new UserException("User does not exist with email " + email);
+            throw new UserException(
+                    "User does not exist with email " + email);
         }
 
         return user;
     }
 
+    // Get all users
     @Override
     public List<User> findAllUsers() {
         return userRepository.findAll();
     }
 
+    // Get pending restaurant owners
     @Override
     public List<User> getPenddingRestaurantOwner() {
         return userRepository.getPenddingRestaurantOwners();
     }
 
+    // Update password
     @Override
     public void updatePassword(User user, String newPassword) {
 
         user.setPassword(passwordEncoder.encode(newPassword));
+
         userRepository.save(user);
     }
 
+    // Send password reset email
     @Override
+    @Transactional
     public void sendPasswordResetEmail(User user) {
 
+        // Delete previous reset tokens
+        passwordResetTokenRepository.deleteByUser(user);
+
+        // Generate new token
         String resetToken = generateRandomToken();
 
+        // Set expiry date
         Date expiryDate = calculateExpiryDate();
 
+        // Create reset token object
         PasswordResetToken passwordResetToken =
-                new PasswordResetToken(resetToken, user, expiryDate);
+                new PasswordResetToken(
+                        resetToken,
+                        user,
+                        expiryDate
+                );
 
+        // Save token in database
         passwordResetTokenRepository.save(passwordResetToken);
 
+        // Create reset link
+        String resetLink =
+                "http://127.0.0.1:5500/Source/frontend/reset-password.html?token="
+                + resetToken;
+
+        // Send email
         sendEmail(
                 user.getEmail(),
                 "Password Reset",
-                "Click the following link to reset your password: " +
-                "http://127.0.0.1:5500/Source/frontend/reset-password.html?token="
-                + resetToken
+                "Click the following link to reset your password:\n\n"
+                + resetLink
+                + "\n\nThis link will expire in 10 minutes."
         );
     }
 
-    private void sendEmail(String to, String subject, String message) {
+    // Send email helper
+    private void sendEmail(
+            String to,
+            String subject,
+            String message) {
 
         SimpleMailMessage mailMessage = new SimpleMailMessage();
 
@@ -104,19 +134,24 @@ public class UserServiceImplementation implements UserService {
         javaMailSender.send(mailMessage);
     }
 
+    // Generate unique token
     private String generateRandomToken() {
         return UUID.randomUUID().toString();
     }
 
+    // Token expiry: 10 minutes
     private Date calculateExpiryDate() {
 
         Calendar cal = Calendar.getInstance();
+
         cal.setTime(new Date());
+
         cal.add(Calendar.MINUTE, 10);
 
         return cal.getTime();
     }
 
+    // Find user by email
     @Override
     public User findUserByEmail(String username) throws UserException {
 

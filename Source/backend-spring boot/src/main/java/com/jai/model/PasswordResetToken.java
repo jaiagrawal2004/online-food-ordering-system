@@ -1,39 +1,47 @@
+
 package com.jai.model;
 
 import java.util.Date;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 
 @Entity
+@Table(name = "password_reset_token")
 @Data
 @NoArgsConstructor
-@RequiredArgsConstructor
 @AllArgsConstructor
 public class PasswordResetToken {
-	
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Id
-	private Integer id;
-	
-	private @NonNull String token;
-	
-	@ManyToOne(targetEntity = User.class, fetch = FetchType.EAGER)
-	private @NonNull User user;
-	
-	private @NonNull  Date expiryDate;
-	
-	public boolean isExpired() {
-        return expiryDate.before(new Date());
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(nullable = false, unique = true, length = 100)
+    private String token;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    private User user;
+
+    @Column(nullable = false)
+    private Date expiryDate;
+
+    public PasswordResetToken(String token, User user, Date expiryDate) {
+        this.token = token;
+        this.user = user;
+        this.expiryDate = expiryDate;
     }
 
+    public boolean isExpired() {
+        return expiryDate == null || expiryDate.before(new Date());
+    }
 }
