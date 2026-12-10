@@ -19,11 +19,15 @@ document.addEventListener("DOMContentLoaded", () => {
             ordersMessage.style.display = "block";
             ordersMessage.textContent = "Loading your orders...";
 
-            const orders = await ApiService.get("/api/order/user");
+            const response = await ApiService.get("/api/order/user");
+
+            const orders = Array.isArray(response)
+                ? response
+                : response?.content || response?.orders || response?.data || [];
 
             ordersList.innerHTML = "";
 
-            if (!Array.isArray(orders) || orders.length === 0) {
+            if (orders.length === 0) {
                 ordersMessage.textContent = "You have not placed any orders yet.";
                 return;
             }
@@ -60,7 +64,9 @@ document.addEventListener("DOMContentLoaded", () => {
             0
         );
 
-        const status = String(order.orderStatus || "PLACED").toUpperCase();
+        const status = String(order.orderStatus || "PLACED")
+            .toUpperCase()
+            .trim();
 
         // Food Items
         const itemHTML = items.length > 0
@@ -201,47 +207,44 @@ document.addEventListener("DOMContentLoaded", () => {
     // Create Tracking Timeline
     function createTrackingTimeline(status) {
 
-        if (status === "CANCELLED") {
+        if (status === "CANCELLED" || status === "REJECTED") {
             return `
                 <div class="order-tracking cancelled-tracking">
                     <h4>Order Tracking</h4>
-                    <p>❌ This order has been cancelled.</p>
+                    <p>❌ This order has been ${status.toLowerCase()}.</p>
                 </div>
             `;
         }
 
         const steps = [
             {
-                status: "PLACED",
                 title: "Order Placed",
                 description: "Your order has been received"
             },
             {
-                status: "PREPARING",
                 title: "Preparing",
                 description: "Restaurant is preparing your food"
             },
             {
-                status: "OUT_FOR_DELIVERY",
                 title: "Out for Delivery",
                 description: "Your order is on the way"
             },
             {
-                status: "DELIVERED",
                 title: "Delivered",
                 description: "Your order has been delivered"
             }
         ];
 
-        // Status mapping
+        // Backend status to customer tracking step
         const statusMap = {
             "PENDING": 0,
             "PLACED": 0,
             "CONFIRMED": 0,
             "ACCEPTED": 0,
             "PREPARING": 1,
-            "READY_FOR_PICKUP": 1,
+            "READY_FOR_PICKUP": 2,
             "OUT_FOR_DELIVERY": 2,
+            "COMPLETED": 3,
             "DELIVERED": 3
         };
 
@@ -308,10 +311,25 @@ document.addEventListener("DOMContentLoaded", () => {
     // Order Status Color
     function getStatusClass(status) {
 
-        if (status === "DELIVERED") return "status-delivered";
-        if (status === "CANCELLED") return "status-cancelled";
-        if (status === "PREPARING") return "status-preparing";
-        if (status === "OUT_FOR_DELIVERY") return "status-delivery";
+        if (status === "COMPLETED" || status === "DELIVERED") {
+            return "status-delivered";
+        }
+
+        if (status === "CANCELLED" || status === "REJECTED") {
+            return "status-cancelled";
+        }
+
+        if (status === "PREPARING") {
+            return "status-preparing";
+        }
+
+        if (status === "READY_FOR_PICKUP" || status === "OUT_FOR_DELIVERY") {
+            return "status-delivery";
+        }
+
+        if (status === "CONFIRMED" || status === "ACCEPTED") {
+            return "status-confirmed";
+        }
 
         return "status-pending";
     }

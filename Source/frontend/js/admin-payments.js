@@ -83,6 +83,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return String(payment?.paymentStatus || "UNKNOWN").toUpperCase();
     }
 
+    // Payment method
+    function getMethod(payment) {
+        return String(payment?.paymentMethod || "UNKNOWN").toUpperCase();
+    }
+
     // Status CSS
     function getStatusClass(status) {
         const classes = {
@@ -94,9 +99,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return classes[status] || "status-default";
     }
 
-    // Payment method
-    function getMethod(payment) {
-        return String(payment?.paymentMethod || "UNKNOWN").toUpperCase();
+    // Check whether payment is eligible for COD collection action
+    function canMarkCodAsPaid(payment) {
+        return getMethod(payment) === "COD"
+            && getStatus(payment) === "PENDING"
+            && payment.id != null;
     }
 
     // Update statistics
@@ -136,6 +143,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const status = getStatus(payment);
             const method = getMethod(payment);
 
+            const actionButton = canMarkCodAsPaid(payment)
+                ? `
+                    <button
+                        type="button"
+                        class="mark-paid-btn"
+                        data-action="mark-paid"
+                        data-payment-id="${escapeHTML(payment.id)}">
+                        Mark as PAID
+                    </button>
+                `
+                : "";
+
             return `
                 <tr>
 
@@ -167,12 +186,18 @@ document.addEventListener("DOMContentLoaded", () => {
                         </span>
                     </td>
 
-                    <td>
+                    <td class="payment-actions">
+
                         <button
+                            type="button"
                             class="view-btn"
+                            data-action="view"
                             data-payment-id="${escapeHTML(payment.id)}">
                             View Details
                         </button>
+
+                        ${actionButton}
+
                     </td>
 
                 </tr>
@@ -271,6 +296,70 @@ document.addEventListener("DOMContentLoaded", () => {
         paymentModal.classList.remove("hidden");
     }
 
+    // Mark COD payment as PAID
+    async function markCodPaymentAsPaid(paymentId, button) {
+
+        const payment = allPayments.find(item =>
+            String(item.id) === String(paymentId)
+        );
+
+        if (!payment) {
+            alert("Payment record not found.");
+            return;
+        }
+
+        if (!canMarkCodAsPaid(payment)) {
+            alert("This payment is not eligible for manual COD collection.");
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Confirm COD collection?\n\n` +
+            `Payment ID: #${payment.id}\n` +
+            `Order ID: #${payment.orderId}\n` +
+            `Amount: ${formatCurrency(payment.totalAmount)}\n\n` +
+            `Mark this payment as PAID?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        if (typeof ApiService === "undefined"
+                || typeof ApiService.put !== "function") {
+            alert("ApiService.put is not available. Check api.js.");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try {
+
+            await ApiService.put(
+                `/api/admin/payments/${encodeURIComponent(paymentId)}/mark-paid`,
+                {}
+            );
+
+            alert("COD payment successfully marked as PAID.");
+
+            // Reload fresh payment records from backend
+            await loadPayments();
+
+        } catch (error) {
+
+            console.error("COD payment update error:", error);
+
+            alert(
+                error.message ||
+                "Unable to update COD payment. Please try again."
+            );
+
+            button.disabled = false;
+            button.textContent = "Mark as PAID";
+        }
+    }
+
     // Load payments from backend
     async function loadPayments() {
 
@@ -326,26 +415,36 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Event listeners
+    // Search and filter events
     searchInput.addEventListener("input", applyFilters);
     statusFilter.addEventListener("change", applyFilters);
     methodFilter.addEventListener("change", applyFilters);
 
     refreshBtn.addEventListener("click", loadPayments);
 
-    // View payment details
+    // Payment table actions
     paymentsTableBody.addEventListener("click", event => {
 
-        const button = event.target.closest("[data-payment-id]");
+        const button = event.target.closest("[data-action]");
 
         if (!button) return;
 
-        const payment = allPayments.find(item =>
-            String(item.id) === button.dataset.paymentId
-        );
+        const paymentId = button.dataset.paymentId;
 
-        if (payment) {
-            showPaymentDetails(payment);
+        if (button.dataset.action === "mark-paid") {
+            markCodPaymentAsPaid(paymentId, button);
+            return;
+        }
+
+        if (button.dataset.action === "view") {
+
+            const payment = allPayments.find(item =>
+                String(item.id) === String(paymentId)
+            );
+
+            if (payment) {
+                showPaymentDetails(payment);
+            }
         }
     });
 

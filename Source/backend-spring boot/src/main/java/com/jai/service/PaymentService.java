@@ -23,4 +23,8 @@ public interface PaymentService {
             RazorpayPaymentVerificationRequest request,
             User user)
             throws OrderException, UserException;
+
+    // Admin: Mark completed COD payment as PAID
+    PaymentResponse markCodPaymentAsPaid(Long paymentId)
+            throws OrderException;
 }

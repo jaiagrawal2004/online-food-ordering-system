@@ -6,10 +6,14 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.jai.Exception.OrderException;
 import com.jai.model.Payment;
+import com.jai.model.PaymentResponse;
 import com.jai.repository.PaymentRepository;
 import com.jai.service.PaymentService;
 
@@ -37,5 +41,16 @@ public class PaymentController {
         );
 
         return ResponseEntity.ok(payments);
+    }
+
+    // Admin: Mark COD payment as PAID
+    @PutMapping("/admin/payments/{paymentId}/mark-paid")
+    public ResponseEntity<PaymentResponse> markCodPaymentAsPaid(
+            @PathVariable Long paymentId) throws OrderException {
+
+        PaymentResponse response =
+                paymentService.markCodPaymentAsPaid(paymentId);
+
+        return ResponseEntity.ok(response);
     }
 }

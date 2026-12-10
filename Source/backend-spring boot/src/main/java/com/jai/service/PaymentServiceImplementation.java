@@ -346,7 +346,6 @@ public class PaymentServiceImplementation implements PaymentService {
                                     itemIdsToRemove);
                         } catch (Exception e) {
                             // Payment remains PAID.
-                            // Cart cleanup can be retried separately.
                             System.err.println(
                                     "Cart cleanup failed after payment commit. "
                                     + "Order ID: " + savedOrder.getId());
@@ -363,6 +362,84 @@ public class PaymentServiceImplementation implements PaymentService {
             throw new OrderException(
                     "Payment verification failed. Please contact support if money was deducted.");
         }
+    }
+
+    // ADMIN: MARK COD PAYMENT AS PAID
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentResponse markCodPaymentAsPaid(Long paymentId)
+            throws OrderException {
+
+        if (paymentId == null) {
+            throw new OrderException("Invalid payment ID");
+        }
+
+        // Find payment to identify the order
+        Payment existingPayment = paymentRepository.findById(paymentId)
+                .orElseThrow(() ->
+                        new OrderException("Payment not found"));
+
+        if (existingPayment.getOrderId() == null) {
+            throw new OrderException("Payment order ID is missing");
+        }
+
+        // Lock order first
+        Order order = orderRepository
+                .findByIdForUpdate(existingPayment.getOrderId())
+                .orElseThrow(() ->
+                        new OrderException("Order not found"));
+
+        // Lock payment row
+        Payment payment = paymentRepository
+                .findByOrderIdForUpdate(order.getId())
+                .orElseThrow(() ->
+                        new OrderException("Payment record not found"));
+
+        if (!paymentId.equals(payment.getId())) {
+            throw new OrderException("Invalid payment record");
+        }
+
+        // Only COD payments
+        if (!"COD".equalsIgnoreCase(payment.getPaymentMethod())) {
+            throw new OrderException(
+                    "Only COD payments can be marked as paid");
+        }
+
+        // Order must be completed
+        if (!"COMPLETED".equalsIgnoreCase(order.getOrderStatus())) {
+            throw new OrderException(
+                    "Order must be COMPLETED before marking COD as PAID");
+        }
+
+        // Already paid: return current status
+        if ("PAID".equalsIgnoreCase(payment.getPaymentStatus())) {
+            return buildResponse(order, payment);
+        }
+
+        if (!"PENDING".equalsIgnoreCase(payment.getPaymentStatus())) {
+            throw new OrderException(
+                    "Only pending COD payments can be marked as paid");
+        }
+
+        // Validate amount
+        validateOrderAmount(order);
+
+        if (payment.getTotalAmount() == null
+                || !payment.getTotalAmount().equals(order.getTotalAmount())) {
+
+            throw new OrderException(
+                    "Payment amount does not match order amount");
+        }
+
+        payment.setPaymentStatus("PAID");
+
+        Payment savedPayment = paymentRepository.save(payment);
+
+        // Synchronize order payment reference
+        order.setPayment(savedPayment);
+        orderRepository.save(order);
+
+        return buildResponse(order, savedPayment);
     }
 
     // VALIDATE ORDER AMOUNT
