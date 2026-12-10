@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import jakarta.validation.Valid;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -39,6 +37,8 @@ import com.jai.response.AuthResponse;
 import com.jai.service.CustomerUserServiceImplementation;
 import com.jai.service.PasswordResetTokenService;
 import com.jai.service.UserService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/auth")
@@ -130,6 +130,9 @@ public class AuthController {
         createdUser.setPassword(
                 passwordEncoder.encode(password));
         createdUser.setRole(role);
+
+        // Default customer status
+        createdUser.setStatus("ACTIVE");
 
         User savedUser = userRepository.save(createdUser);
 
@@ -320,10 +323,10 @@ public class AuthController {
                     "Reset token has expired");
         }
 
-        User user = resetToken.getUser();
+        User resetUser = resetToken.getUser();
 
         userService.updatePassword(
-                user,
+                resetUser,
                 req.getPassword());
 
         passwordResetTokenService.delete(resetToken);

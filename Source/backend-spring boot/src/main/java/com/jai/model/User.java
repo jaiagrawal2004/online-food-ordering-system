@@ -9,6 +9,7 @@ import com.jai.domain.USER_ROLE;
 import com.jai.dto.RestaurantDto;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -52,5 +53,6 @@ public class User {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Address> addresses = new ArrayList<>();
 
-    private String status;
+    @Column(nullable = false)
+    private String status = "ACTIVE";
 }
