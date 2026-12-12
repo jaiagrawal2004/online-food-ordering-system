@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Owner Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        body {
+            background: #f7f7f9;
+            color: #252525;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            padding: 28px 18px;
+            border-right: 1px solid #eee;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #f36b35;
+            margin: 0 10px 35px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #666;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #fff0e9;
+            color: #f36b35;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .logout {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 11px 20px;
+            border-radius: 9px;
+            color: #e55336;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #f36b35, #ff9a55);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            opacity: .9;
+        }
+
+        .section-title {
+            margin-bottom: 18px;
+            font-size: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 15px;
+            border: 1px solid #eee;
+            text-decoration: none;
+            color: inherit;
+            transition: .2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px #0000000c;
+        }
+
+        .card-icon {
+            font-size: 28px;
+            margin-bottom: 17px;
+        }
+
+        .card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: #888;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .card span {
+            display: inline-block;
+            color: #f36b35;
+            font-weight: 700;
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        .quick-links {
+            margin-top: 35px;
+        }
+
+        @media(max-width: 900px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .menu {
+                display: flex;
+                overflow-x: auto;
+            }
+
+            .menu a {
+                white-space: nowrap;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">FoodieHub.</div>
+
+        <nav class="menu">
+            <a href="owner.html" class="active">🏠 Dashboard</a>
+            <a href="owner-restaurant.html">🍽️ My Restaurant</a>
+            <a href="owner-menu.html">📋 Food Menu</a>
+            <a href="owner-orders.html">📦 Orders</a>
+            <a href="earnings.html">💰 Earnings</a>
+            <a href="owner-profile.html">👤 Profile</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Owner Dashboard</h1>
+                <p>Manage your restaurant from one place.</p>
+            </div>
+
+            <button class="logout" onclick="logout()">Logout ↗</button>
+        </header>
+
+        <section class="welcome">
+            <h2>Welcome to FoodieHub! 👋</h2>
+            <p>Manage your restaurant, food menu, customer orders and earnings.</p>
+        </section>
+
+        <h2 class="section-title">Restaurant Management</h2>
+
+        <section class="cards">
+
+            <a href="owner-restaurant.html" class="card">
+                <div class="card-icon">🍽️</div>
+                <h3>My Restaurant</h3>
+                <p>View and manage your restaurant information and details.</p>
+                <span>Manage Restaurant →</span>
+            </a>
+
+            <a href="owner-menu.html" class="card">
+                <div class="card-icon">🍕</div>
+                <h3>Food Menu</h3>
+                <p>Add new food items, update prices and manage availability.</p>
+                <span>Manage Menu →</span>
+            </a>
+
+            <a href="owner-orders.html" class="card">
+                <div class="card-icon">📦</div>
+                <h3>Orders</h3>
+                <p>View customer orders and manage their order status.</p>
+                <span>View Orders →</span>
+            </a>
+
+            <a href="earnings.html" class="card">
+                <div class="card-icon">💰</div>
+                <h3>Earnings</h3>
+                <p>Monitor restaurant revenue and payment transactions.</p>
+                <span>View Earnings →</span>
+            </a>
+
+            <a href="owner-profile.html" class="card">
+                <div class="card-icon">👤</div>
+                <h3>My Profile</h3>
+                <p>View and update your restaurant owner profile.</p>
+                <span>View Profile →</span>
+            </a>
+
+        </section>
+
+    </main>
+
+    <script>
+        const token = sessionStorage.getItem("token");
+        const role = sessionStorage.getItem("role");
+
+        if (!token) {
+            window.location.href = "../login.html";
+        }
+
+        function logout() {
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("role");
+            window.location.href = "../login.html";
+        }
+    </script>
+
+</body>
+</html>

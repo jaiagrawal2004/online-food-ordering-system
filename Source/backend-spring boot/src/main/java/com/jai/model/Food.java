@@ -1,4 +1,3 @@
-
 package com.jai.model;
 
 import java.util.ArrayList;

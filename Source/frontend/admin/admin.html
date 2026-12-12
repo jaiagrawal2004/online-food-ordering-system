@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Admin Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="logo">Foodie<span>Hub</span></div>
+        <p class="sidebar-label">ADMIN PANEL</p>
+
+        <nav>
+            <a href="admin.html" class="active">Dashboard</a>
+            <a href="users.html">Users</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="foods.html">Food Items</a>
+            <a href="orders.html">Orders</a>
+        </nav>
+
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Welcome back! Here's your platform overview.</p>
+            </div>
+
+            <div class="admin-badge">Administrator</div>
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <p>Total Orders</p>
+                <h2 id="totalOrders">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">₹</div>
+                <p>Total Revenue</p>
+                <h2 id="totalRevenue">₹0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <p>Pending Orders</p>
+                <h2 id="pendingOrders">0</h2>
+            </div>
+
+        </section>
+
+        <section class="content-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Platform Overview</h2>
+                    <p>Manage your FoodieHub platform.</p>
+                </div>
+            </div>
+
+            <div class="quick-links">
+                <a href="users.html">Manage Users →</a>
+                <a href="restaurants.html">Manage Restaurants →</a>
+                <a href="foods.html">Manage Food Items →</a>
+                <a href="orders.html">Manage Orders →</a>
+            </div>
+
+            <p id="adminMessage"></p>
+        </section>
+
+    </main>
+</div>
+
+<script src="../api.js"></script>
+<script src="../js/admin.js"></script>
+
+</body>
+</html>

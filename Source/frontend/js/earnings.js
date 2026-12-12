@@ -5,7 +5,7 @@
 // FOODIEHUB - OWNER EARNINGS
 // ==========================================
 
-const API_BASE_URL = "http://localhost:5454";
+const API_BASE_URL = "http://localhost:8080";
 const LOGIN_PAGE = "../login.html";
 
 const token = sessionStorage.getItem("token");
