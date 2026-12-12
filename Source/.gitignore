@@ -1,4 +1,4 @@
-
+﻿
 # ================= JAVA / MAVEN =================
 target/
 *.class
@@ -48,4 +48,4 @@ desktop.ini
 
 
 # ================= SENSITIVE CONFIGURATION =================
-/Source/backend-spring boot/src/main/resources/application.properties
+**/application.properties
