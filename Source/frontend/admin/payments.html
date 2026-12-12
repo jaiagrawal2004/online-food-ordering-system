@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Payments | FoodieHub</title>
+    <link rel="stylesheet" href="../css/admin-payments.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <aside class="sidebar">
+        <div class="brand">Foodie<span>Hub</span></div>
+        <p class="sidebar-label">ADMIN PANEL</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="users.html">Users</a>
+            <a href="foods.html">Foods</a>
+            <a href="orders.html">Orders</a>
+            <a href="payments.html" class="active">Payments</a>
+            <a href="categories.html">Categories</a>
+        </nav>
+
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Payments</h1>
+                <p>Manage and monitor all customer payments</p>
+            </div>
+            <button id="refreshBtn" class="refresh-btn">Refresh Payments</button>
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">₹</div>
+                <p>Total Payments</p>
+                <h2 id="totalPayments">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon success-icon">✓</div>
+                <p>Successful Payments</p>
+                <h2 id="successfulPayments">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon pending-icon">◷</div>
+                <p>Pending Payments</p>
+                <h2 id="pendingPayments">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon failed-icon">✕</div>
+                <p>Failed Payments</p>
+                <h2 id="failedPayments">0</h2>
+            </div>
+
+        </section>
+
+        <section class="payments-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>All Payments</h2>
+                    <p>Payment transaction history</p>
+                </div>
+            </div>
+
+            <div class="filters">
+
+                <input
+                    type="text"
+                    id="searchPayment"
+                    placeholder="Search Payment ID or Order ID..."
+                >
+
+                <select id="statusFilter">
+                    <option value="">All Payment Status</option>
+                    <option value="PAID">Paid</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="FAILED">Failed</option>
+                </select>
+
+                <select id="methodFilter">
+                    <option value="">All Payment Methods</option>
+                    <option value="RAZORPAY">Razorpay</option>
+                    <option value="COD">Cash on Delivery</option>
+                </select>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Order ID</th>
+                            <th>Payment Date</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td colspan="7" class="empty-message">
+                                Loading payments...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- Payment Details Modal -->
+<div id="paymentModal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <div>
+                <h2>Payment Details</h2>
+                <p>Transaction information</p>
+            </div>
+
+            <button id="closeModalBtn" class="close-btn">&times;</button>
+        </div>
+
+        <div id="paymentDetails" class="payment-details"></div>
+
+    </div>
+
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-payments.js"></script>
+
+</body>
+</html>

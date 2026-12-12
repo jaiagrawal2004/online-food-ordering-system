@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/tracking.css">
+</head>
+
+<body>
+
+    <header class="tracking-header">
+        <div class="header-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-icon">🍔</span>
+                <span>Foodie<span>Hub</span></span>
+            </a>
+
+            <nav class="header-nav">
+                <a href="index.html">Home</a>
+                <a href="orders.html">My Orders</a>
+                <a href="profile.html">Profile</a>
+                <button id="logoutBtn" class="logout-btn">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="tracking-container">
+
+        <section class="page-heading">
+            <div>
+                <span class="eyebrow">FOODIEHUB DELIVERY</span>
+                <h1>Track Your Order</h1>
+                <p>Stay updated with your food order status.</p>
+            </div>
+
+            <button id="refreshBtn" class="refresh-btn">
+                ↻ Refresh
+            </button>
+        </section>
+
+        <div id="messageBox" class="message-box hidden"></div>
+
+        <section class="tracking-layout">
+
+            <!-- ORDER LIST -->
+            <aside class="orders-sidebar">
+                <div class="section-heading">
+                    <h2>Your Orders</h2>
+                    <span id="orderCount">0 Orders</span>
+                </div>
+
+                <div id="ordersList" class="orders-list">
+                    <div class="loading">Loading your orders...</div>
+                </div>
+            </aside>
+
+            <!-- TRACKING DETAILS -->
+            <section class="tracking-content">
+
+                <div id="emptyState" class="empty-state hidden">
+                    <div class="empty-icon">📦</div>
+                    <h2>No Order Selected</h2>
+                    <p>Select an order to see its tracking details.</p>
+                </div>
+
+                <div id="trackingDetails" class="hidden">
+
+                    <!-- ORDER SUMMARY -->
+                    <div class="tracking-card order-summary">
+                        <div class="summary-top">
+                            <div>
+                                <span class="small-label">ORDER ID</span>
+                                <h2 id="orderId">#---</h2>
+                                <p id="orderDate">Order date</p>
+                            </div>
+
+                            <span id="orderStatusBadge" class="status-badge">
+                                Pending
+                            </span>
+                        </div>
+
+                        <div class="summary-divider"></div>
+
+                        <div class="summary-stats">
+                            <div>
+                                <span class="small-label">TOTAL ITEMS</span>
+                                <strong id="totalItems">0</strong>
+                            </div>
+
+                            <div>
+                                <span class="small-label">TOTAL AMOUNT</span>
+                                <strong id="totalAmount">₹0</strong>
+                            </div>
+
+                            <div>
+                                <span class="small-label">PAYMENT</span>
+                                <strong id="paymentStatus">N/A</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATUS -->
+                    <div class="tracking-card">
+                        <div class="card-heading">
+                            <div>
+                                <h2>Order Status</h2>
+                                <p>Track your food preparation and delivery.</p>
+                            </div>
+                            <span class="live-indicator">
+                                <span></span> LIVE
+                            </span>
+                        </div>
+
+                        <div class="timeline" id="orderTimeline">
+
+                            <div class="timeline-step" data-step="placed">
+                                <div class="timeline-icon">✓</div>
+                                <div class="timeline-info">
+                                    <h3>Order Placed</h3>
+                                    <p>Your order has been received.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-step" data-step="confirmed">
+                                <div class="timeline-icon">✓</div>
+                                <div class="timeline-info">
+                                    <h3>Order Confirmed</h3>
+                                    <p>Your order has been confirmed.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-step" data-step="preparing">
+                                <div class="timeline-icon">🍳</div>
+                                <div class="timeline-info">
+                                    <h3>Preparing Your Food</h3>
+                                    <p>Restaurant is preparing your food.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-step" data-step="ready">
+                                <div class="timeline-icon">📦</div>
+                                <div class="timeline-info">
+                                    <h3>Ready for Pickup</h3>
+                                    <p>Your order is ready.</p>
+                                </div>
+                            </div>
+
+                            <div class="timeline-step" data-step="completed">
+                                <div class="timeline-icon">🏠</div>
+                                <div class="timeline-info">
+                                    <h3>Order Completed</h3>
+                                    <p>Your order has been completed.</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div id="finalMessage" class="final-message hidden"></div>
+                    </div>
+
+                    <!-- DELIVERY ADDRESS -->
+                    <div class="tracking-card">
+                        <div class="card-heading">
+                            <div>
+                                <h2>Delivery Address</h2>
+                                <p>Where your food will be delivered.</p>
+                            </div>
+                            <span class="address-icon">📍</span>
+                        </div>
+
+                        <div id="deliveryAddress" class="address-details">
+                            Address information unavailable.
+                        </div>
+                    </div>
+
+                    <!-- FOOD ITEMS -->
+                    <div class="tracking-card">
+                        <div class="card-heading">
+                            <div>
+                                <h2>Order Items</h2>
+                                <p>Food items included in your order.</p>
+                            </div>
+                        </div>
+
+                        <div id="orderItems" class="order-items">
+                            No items found.
+                        </div>
+                    </div>
+
+                    <!-- PAYMENT -->
+                    <div class="tracking-card">
+                        <div class="card-heading">
+                            <div>
+                                <h2>Payment Details</h2>
+                                <p>Your order payment information.</p>
+                            </div>
+                        </div>
+
+                        <div id="paymentDetails" class="payment-details">
+                            Payment information unavailable.
+                        </div>
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div class="tracking-actions">
+                        <button id="cancelOrderBtn" class="cancel-btn">
+                            Cancel Order
+                        </button>
+
+                        <button id="refreshDetailsBtn" class="refresh-btn">
+                            ↻ Refresh Status
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+        </section>
+    </main>
+
+    <footer class="tracking-footer">
+        <p>© 2026 FoodieHub. All rights reserved.</p>
+    </footer>
+
+    <script src="../js/tracking.js"></script>
+
+</body>
+</html>

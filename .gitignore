@@ -1,0 +1,46 @@
+# JAVA / MAVEN
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# IDE
+.vscode/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# LOGS
+*.log
+logs/
+
+# SECRETS
+.env
+.env.*
+!.env.example
+**/application.properties
+**/application-local.properties
+**/application-dev.properties
+**/application-secret.properties
+
+# FRONTEND
+**/node_modules/
+**/dist/
+**/build/
+
+# OS FILES
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# TEMPORARY FILES
+*.tmp
+*.bak
+*.swp
+*.orig
+
+# BACKUP FILES
+**/*-backup.*

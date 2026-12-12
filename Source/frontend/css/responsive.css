@@ -1,0 +1,190 @@
+
+/* =====================================
+   RESPONSIVE CSS - FOODIEHUB
+   ===================================== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+
+    .container {
+        width: 92%;
+    }
+
+    .hero-content {
+        gap: 25px;
+    }
+
+    .food-grid,
+    .restaurant-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .dashboard-container {
+        padding: 20px;
+    }
+
+}
+
+/* Small Tablet */
+@media (max-width: 768px) {
+
+    .container {
+        width: 94%;
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-content img {
+        max-width: 100%;
+    }
+
+    .food-grid,
+    .restaurant-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        width: 100%;
+        position: static;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-heading {
+        flex-wrap: wrap;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .container {
+        width: 94%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .nav-links {
+        width: 100%;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-content h1 {
+        font-size: 28px;
+    }
+
+    .hero-content p {
+        font-size: 14px;
+    }
+
+    .food-grid,
+    .restaurant-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .order-card {
+        padding: 15px;
+    }
+
+    .order-actions {
+        flex-direction: column;
+    }
+
+    .order-actions button {
+        width: 100%;
+    }
+
+    .form-container {
+        width: 100%;
+        padding: 18px;
+    }
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+    }
+
+    button {
+        max-width: 100%;
+    }
+
+    .modal-content {
+        width: 95%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+}
+
+/* Extra Small Mobile */
+@media (max-width: 360px) {
+
+    .hero-content h1 {
+        font-size: 24px;
+    }
+
+    .brand {
+        font-size: 21px;
+    }
+
+    .order-top h3 {
+        font-size: 16px;
+    }
+
+    .stat-card h2 {
+        font-size: 24px;
+    }
+
+}

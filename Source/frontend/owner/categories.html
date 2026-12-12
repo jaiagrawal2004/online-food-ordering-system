@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Category Management | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/owner-categories.css">
+</head>
+<body>
+
+<div class="owner-layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">🍔</span>
+            <span>FoodieHub</span>
+        </div>
+
+        <p class="sidebar-label">RESTAURANT OWNER</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">📊 Dashboard</a>
+            <a href="restaurant.html">🏪 My Restaurant</a>
+            <a href="food-menu.html">🍽️ Food Menu</a>
+            <a href="categories.html" class="active">📂 Categories</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="dashboard.html">← Back to Dashboard</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Category Management</h1>
+                <p>Manage your restaurant food categories</p>
+            </div>
+
+            <button class="primary-btn" id="openAddModal">
+                + Add Category
+            </button>
+        </header>
+
+        <section class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">📂</div>
+                <div>
+                    <p>Total Categories</p>
+                    <h2 id="totalCategories">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <section class="category-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Your Categories</h2>
+                    <p>View and manage all your food categories.</p>
+                </div>
+
+                <button class="secondary-btn" id="refreshBtn">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div class="search-box">
+                <span>🔍</span>
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search category by name..."
+                >
+            </div>
+
+            <div id="loading" class="message" hidden>
+                Loading categories...
+            </div>
+
+            <div id="errorMessage" class="message error-message" hidden></div>
+
+            <div id="emptyState" class="empty-state" hidden>
+                <div class="empty-icon">📂</div>
+                <h3>No Categories Found</h3>
+                <p>Add your first category to organize your food menu.</p>
+                <button class="primary-btn" id="emptyAddBtn">
+                    + Add Category
+                </button>
+            </div>
+
+            <div id="categoryContainer" class="category-grid"></div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- ADD / EDIT CATEGORY MODAL -->
+<div class="modal-overlay" id="categoryModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Add Category</h2>
+                <p id="modalSubtitle">Create a new food category.</p>
+            </div>
+
+            <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+
+        <form id="categoryForm">
+
+            <label for="categoryName">Category Name</label>
+
+            <input
+                type="text"
+                id="categoryName"
+                placeholder="Example: North Indian"
+                maxlength="100"
+                required
+            >
+
+            <p id="formError" class="form-error"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="primary-btn" id="saveBtn">
+                    Save Category
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/owner-categories.js"></script>
+
+</body>
+</html>

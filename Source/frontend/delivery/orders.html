@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | FoodieHub</title>
+    <link rel="stylesheet" href="../css/delivery.css">
+</head>
+<body data-page="orders">
+
+<div class="app">
+    <aside class="sidebar">
+        <a class="brand" href="dashboard.html">Foodie<span>Hub</span></a>
+        <p class="side-label">DELIVERY PANEL</p>
+
+        <nav>
+            <a class="nav-link" href="dashboard.html">▦ Dashboard</a>
+            <a class="nav-link active" href="orders.html">▤ My Orders</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile-mini">
+                <div class="avatar">DP</div>
+                <div>
+                    <strong>Delivery Partner</strong>
+                    <small>Delivery account</small>
+                </div>
+            </div>
+            <button class="logout-btn" id="logoutBtn">↪ Logout</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">DELIVERY MANAGEMENT</p>
+                <h1>My Orders</h1>
+                <p class="muted">View and manage your assigned deliveries.</p>
+            </div>
+            <div class="top-actions">
+                <span class="status-pill" id="connectionStatus">Checking API...</span>
+                <button class="primary-btn" id="refreshBtn">↻ Refresh</button>
+            </div>
+        </header>
+
+        <section class="filter-bar">
+            <input type="search" id="searchInput"
+                   placeholder="Search order ID or customer...">
+
+            <select id="statusFilter">
+                <option value="ALL">All statuses</option>
+                <option value="ASSIGNED">Assigned</option>
+                <option value="PICKED_UP">Picked up</option>
+                <option value="OUT_FOR_DELIVERY">Out for delivery</option>
+                <option value="DELIVERED">Delivered</option>
+            </select>
+        </section>
+
+        <section class="content-card">
+            <div class="card-heading">
+                <div>
+                    <h2>Assigned deliveries</h2>
+                    <p class="muted">Update the order status as you complete each step.</p>
+                </div>
+                <span class="muted" id="orderCount">0 orders</span>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Delivery Address</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <tr>
+                            <td colspan="6" class="empty-cell">
+                                Orders will appear here after API integration.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="message" id="ordersMessage" role="status"></p>
+        </section>
+
+        <section class="info-card">
+            <strong>Delivery status guide</strong>
+            <p><b>Assigned:</b> Order assigned to you.</p>
+            <p><b>Picked Up:</b> Food collected from restaurant.</p>
+            <p><b>Out for Delivery:</b> On the way to customer.</p>
+            <p><b>Delivered:</b> Order successfully handed to customer.</p>
+        </section>
+    </main>
+</div>
+
+<script src="../js/delivery.js"></script>
+</body>
+</html>
