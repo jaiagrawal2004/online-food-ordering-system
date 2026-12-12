@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reports | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/reports.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+
+<body>
+
+    <div class="reports-container">
+
+        <aside class="sidebar">
+            <h2>FoodieHub</h2>
+            <p class="sidebar-label">ADMIN PANEL</p>
+
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="orders.html">Orders</a>
+                <a href="payments.html">Payments</a>
+                <a href="pending-orders.html">Pending Orders</a>
+                <a href="reports.html" class="active">Reports</a>
+            </nav>
+
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="page-header">
+                <div>
+                    <h1>Reports & Analytics</h1>
+                    <p>Monitor orders, revenue and payment performance.</p>
+                </div>
+
+                <div class="header-actions">
+                    <button id="refreshBtn" class="secondary-btn">
+                        Refresh
+                    </button>
+                    <button id="exportBtn" class="primary-btn">
+                        Export CSV
+                    </button>
+                </div>
+            </header>
+
+            <div id="pageMessage" class="message hidden"></div>
+
+            <!-- DATE FILTER -->
+
+            <section class="filter-section">
+                <div class="filter-field">
+                    <label for="startDate">From Date</label>
+                    <input type="date" id="startDate">
+                </div>
+
+                <div class="filter-field">
+                    <label for="endDate">To Date</label>
+                    <input type="date" id="endDate">
+                </div>
+
+                <button id="applyFilterBtn" class="primary-btn">
+                    Apply Filter
+                </button>
+
+                <button id="resetFilterBtn" class="secondary-btn">
+                    Reset
+                </button>
+            </section>
+
+            <!-- STATISTICS -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Orders</p>
+                    <h2 id="totalOrders">0</h2>
+                    <span>Orders in selected period</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Total Revenue</p>
+                    <h2 id="totalRevenue">₹0</h2>
+                    <span>Successful payments</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Pending Orders</p>
+                    <h2 id="pendingOrders">0</h2>
+                    <span>Awaiting processing</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Completed Orders</p>
+                    <h2 id="completedOrders">0</h2>
+                    <span>Successfully completed</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Cancelled Orders</p>
+                    <h2 id="cancelledOrders">0</h2>
+                    <span>Cancelled orders</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Average Order Value</p>
+                    <h2 id="averageOrderValue">₹0</h2>
+                    <span>Per order</span>
+                </div>
+
+            </section>
+
+            <!-- CHART -->
+
+            <section class="report-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Monthly Revenue</h2>
+                        <p>Revenue from successful payments</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                    <p id="chartEmpty" class="empty-message hidden">
+                        No revenue data available.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ORDER STATUS -->
+
+            <section class="report-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Order Status Report</h2>
+                        <p>Order distribution by status</p>
+                    </div>
+                </div>
+
+                <div class="status-report-grid">
+                    <div class="status-report-item">
+                        <span>Pending / Placed</span>
+                        <strong id="statusPending">0</strong>
+                    </div>
+
+                    <div class="status-report-item">
+                        <span>Confirmed / Processing</span>
+                        <strong id="statusProcessing">0</strong>
+                    </div>
+
+                    <div class="status-report-item">
+                        <span>Completed / Delivered</span>
+                        <strong id="statusCompleted">0</strong>
+                    </div>
+
+                    <div class="status-report-item">
+                        <span>Cancelled / Rejected</span>
+                        <strong id="statusCancelled">0</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAYMENT REPORT -->
+
+            <section class="report-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Payment Report</h2>
+                        <p>Payment status and transaction details</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Order ID</th>
+                                <th>Method</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="paymentsTableBody">
+                            <tr>
+                                <td colspan="6">Loading payments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ORDER REPORT -->
+
+            <section class="report-card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Order Report</h2>
+                        <p>Orders within the selected date range</p>
+                    </div>
+
+                    <input
+                        type="search"
+                        id="searchOrder"
+                        placeholder="Search order or customer..."
+                    >
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ordersTableBody">
+                            <tr>
+                                <td colspan="6">Loading orders...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/reports.js"></script>
+
+</body>
+</html>

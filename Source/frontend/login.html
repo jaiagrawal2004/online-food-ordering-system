@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | FoodieHub</title>
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+
+<div class="auth-container">
+
+    <div class="auth-image">
+        <h1>FoodieHub.</h1>
+        <h2>Good food.<br>Great moments.</h2>
+        <p>Your favourite meals are just a few clicks away.</p>
+    </div>
+
+    <div class="auth-form-container">
+
+        <a href="index.html" class="back-link">← Back to Home</a>
+
+        <div class="auth-form">
+            <span class="eyebrow">WELCOME BACK</span>
+            <h1>Login to your account</h1>
+            <p>Enter your details to continue.</p>
+
+            <form id="login-form">
+
+                <label>Email Address</label>
+                <input type="email" id="email"
+                       placeholder="Enter your email" required>
+
+                <label>Password</label>
+                <input type="password" id="password"
+                       placeholder="Enter your password" required>
+
+                <div class="form-options">
+                    <span>Secure Login</span>
+                    <a href="forgot-password.html">Forgot Password?</a>
+                </div>
+
+                <button type="submit" id="login-btn">
+                    Login →
+                </button>
+
+                <p id="auth-message" role="alert"></p>
+
+            </form>
+
+            <div class="auth-bottom">
+                Don't have an account?
+                <a href="signup.html">Create Account</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+
+</body>
+</html>

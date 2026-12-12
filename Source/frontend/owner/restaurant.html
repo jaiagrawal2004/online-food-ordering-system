@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Restaurant | FoodieHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #263044;
+        }
+
+        .navbar {
+            background: #202941;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 span {
+            color: #e89554;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #778096;
+        }
+
+        .restaurant-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,.05);
+        }
+
+        .restaurant-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 22px;
+        }
+
+        .restaurant-top h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .status {
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .open {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .closed {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-top: 28px;
+        }
+
+        .detail-box {
+            background: #f8f9fc;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .detail-box small {
+            color: #81899a;
+            display: block;
+            margin-bottom: 9px;
+        }
+
+        .detail-box h3 {
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        #statusButton {
+            background: #df8950;
+            color: white;
+        }
+
+        #refreshButton {
+            background: #e9edf5;
+            color: #263044;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #b45309;
+        }
+
+        .loading {
+            padding: 30px;
+            text-align: center;
+            color: #778096;
+        }
+
+        @media(max-width: 650px) {
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .restaurant-card {
+                padding: 20px;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <h2>Foodie<span>Hub</span></h2>
+        <a href="dashboard.html">← Dashboard</a>
+    </header>
+
+    <main class="container">
+
+        <div class="heading">
+            <h1>My Restaurant</h1>
+            <p>View and manage your restaurant information.</p>
+        </div>
+
+        <section class="restaurant-card">
+
+            <div id="loading" class="loading">
+                Loading restaurant details...
+            </div>
+
+            <div id="restaurantContent" hidden>
+
+                <div class="restaurant-top">
+                    <div>
+                        <h2 id="restaurantName">Restaurant Name</h2>
+                        <p id="restaurantCuisine">Cuisine</p>
+                    </div>
+
+                    <span id="restaurantStatus" class="status">
+                        Checking status
+                    </span>
+                </div>
+
+                <div class="details">
+
+                    <div class="detail-box">
+                        <small>Restaurant ID</small>
+                        <h3 id="restaurantId">-</h3>
+                    </div>
+
+                    <div class="detail-box">
+                        <small>Restaurant Name</small>
+                        <h3 id="nameValue">-</h3>
+                    </div>
+
+                    <div class="detail-box">
+                        <small>Cuisine Type</small>
+                        <h3 id="cuisineValue">-</h3>
+                    </div>
+
+                    <div class="detail-box">
+                        <small>Address</small>
+                        <h3 id="addressValue">-</h3>
+                    </div>
+
+                    <div class="detail-box">
+                        <small>Description</small>
+                        <h3 id="descriptionValue">-</h3>
+                    </div>
+
+                    <div class="detail-box">
+                        <small>Opening Hours</small>
+                        <h3 id="hoursValue">-</h3>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button id="statusButton" type="button">
+                        Change Restaurant Status
+                    </button>
+
+                    <button id="refreshButton" type="button">
+                        Refresh Details
+                    </button>
+                </div>
+
+            </div>
+
+            <p id="message"></p>
+
+        </section>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/owner-restaurant.js"></script>
+
+</body>
+</html>

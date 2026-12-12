@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurants | FoodieHub Admin</title>
+
+    <link rel="stylesheet" href="../css/admin-restaurants.css">
+</head>
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>Foodie<span>Hub</span></h2>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="restaurants.html" class="active">🍽️ Restaurants</a>
+        <a href="customers.html">👥 Customers</a>
+        <a href="orders.html">📦 Orders</a>
+        <a href="categories.html">📁 Categories</a>
+        <a href="foods.html">🍔 Food Items</a>
+
+        <p class="menu-heading">MANAGEMENT</p>
+
+        <a href="restaurant-owners.html">🏪 Restaurant Owners</a>
+        <a href="reviews.html">⭐ Reviews</a>
+        <a href="coupons.html">🎟️ Coupons</a>
+        <a href="payments.html">💳 Payments</a>
+
+        <p class="menu-heading">ACCOUNT</p>
+        <a href="profile.html">👤 Profile</a>
+        <a href="#" id="logoutBtn">🚪 Logout</a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Restaurant Management</h1>
+                <p>Manage all registered restaurants.</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Admin Account</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- SUMMARY CARDS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon orange">🍽️</div>
+                <p>Total Restaurants</p>
+                <h2 id="totalRestaurants">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">🏪</div>
+                <p>Active Restaurants</p>
+                <h2 id="activeRestaurants">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">📋</div>
+                <p>Other Status</p>
+                <h2 id="otherRestaurants">0</h2>
+            </div>
+
+        </section>
+
+        <!-- RESTAURANT LIST -->
+        <section class="content-card">
+
+            <div class="section-header">
+                <div>
+                    <h2>All Restaurants</h2>
+                    <p>View and manage restaurant information.</p>
+                </div>
+
+                <button id="refreshBtn" class="refresh-btn">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="filter-section">
+
+                <input
+                    type="text"
+                    id="searchRestaurant"
+                    placeholder="Search restaurant name, email or ID..."
+                >
+
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Restaurant</th>
+                            <th>Address</th>
+                            <th>Owner</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="restaurantsTableBody">
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                Loading restaurants...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- DETAILS MODAL -->
+<div id="restaurantModal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Restaurant Details</h2>
+            <button id="closeModalBtn" class="close-btn">×</button>
+        </div>
+
+        <div id="restaurantDetails"></div>
+
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-restaurants.js"></script>
+
+</body>
+</html>

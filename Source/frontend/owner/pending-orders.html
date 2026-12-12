@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pending Orders | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/owner-pending-orders.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="admin-layout owner-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="ownerSidebar">
+
+        <a href="dashboard.html" class="admin-brand">
+            Foodie<span>Hub</span>
+        </a>
+
+        <p class="sidebar-heading">RESTAURANT</p>
+
+        <a href="dashboard.html" class="sidebar-link">📊 Dashboard</a>
+        <a href="restaurant.html" class="sidebar-link">🏪 My Restaurant</a>
+        <a href="menu.html" class="sidebar-link">🍔 Food Menu</a>
+
+        <p class="sidebar-heading">ORDERS</p>
+
+        <a href="orders.html" class="sidebar-link">📦 All Orders</a>
+        <a href="pending-orders.html" class="sidebar-link active">⏳ Pending Orders</a>
+
+        <p class="sidebar-heading">BUSINESS</p>
+
+        <a href="earnings.html" class="sidebar-link">💰 Earnings</a>
+
+        <p class="sidebar-heading">ACCOUNT</p>
+
+        <button type="button" id="logoutBtn" class="admin-logout">
+            Logout ↗
+        </button>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="admin-main">
+
+        <!-- TOPBAR -->
+        <header class="admin-topbar">
+
+            <div class="topbar-left">
+
+                <button type="button" class="menu-button" id="menuButton">
+                    ☰
+                </button>
+
+                <div>
+                    <h1>Pending Orders</h1>
+                    <p>Manage incoming customer orders.</p>
+                </div>
+
+            </div>
+
+            <div class="admin-user">
+                <div class="admin-avatar">O</div>
+                <div>
+                    <strong>Restaurant Owner</strong>
+                    <small>Owner Account</small>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- PAGE HEADING -->
+        <section class="admin-welcome">
+
+            <div>
+                <span>ORDER MANAGEMENT</span>
+                <h2>Manage Your Orders</h2>
+                <p>Review customer orders and accept or reject pending requests.</p>
+            </div>
+
+            <div class="welcome-icon">📦</div>
+
+        </section>
+
+        <!-- HEADING AND REFRESH -->
+        <section class="orders-heading">
+
+            <div>
+                <h2>Order Overview</h2>
+                <p>Track your restaurant orders.</p>
+            </div>
+
+            <button type="button" id="refreshBtn" class="refresh-btn">
+                ↻ Refresh Orders
+            </button>
+
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="order-stats">
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Pending Orders</span>
+                    <span class="stat-icon orange">⏳</span>
+                </div>
+                <h2 id="pendingCount">0</h2>
+                <p>Awaiting action</p>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Accepted Orders</span>
+                    <span class="stat-icon green">✓</span>
+                </div>
+                <h2 id="acceptedCount">0</h2>
+                <p>Accepted by restaurant</p>
+            </article>
+
+            <article class="admin-stat-card">
+                <div class="stat-top">
+                    <span>Rejected Orders</span>
+                    <span class="stat-icon purple">✕</span>
+                </div>
+                <h2 id="rejectedCount">0</h2>
+                <p>Rejected requests</p>
+            </article>
+
+        </section>
+
+        <!-- ORDERS LIST -->
+        <section class="admin-panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Customer Orders</h2>
+                    <p>Review and process your incoming orders.</p>
+                </div>
+            </div>
+
+            <div id="ordersContainer" class="owner-orders-list">
+
+                <div class="empty-orders">
+                    Loading orders...
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+            © 2026 FoodieHub. Restaurant Owner Panel.
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- API AND PAGE JAVASCRIPT -->
+<script src="../js/api.js"></script>
+<script src="../js/owner-pending-orders.js"></script>
+
+<script>
+    // Authentication
+    const token = sessionStorage.getItem("token");
+    const role = sessionStorage.getItem("role");
+
+    if (!token) {
+        window.location.href = "../login.html";
+    } else if (
+        role &&
+        role !== "ROLE_RESTAURANT_OWNER" &&
+        role !== "ROLE_ADMIN"
+    ) {
+        window.location.href = "../login.html";
+    }
+
+    // Sidebar toggle
+    const menuButton = document.getElementById("menuButton");
+    const ownerSidebar = document.getElementById("ownerSidebar");
+
+    if (menuButton && ownerSidebar) {
+        menuButton.addEventListener("click", function () {
+            ownerSidebar.classList.toggle("show");
+        });
+    }
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+        if (typeof ApiService !== "undefined") {
+            ApiService.clearToken();
+        } else {
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("role");
+        }
+
+        window.location.href = "../login.html";
+    });
+</script>
+
+</body>
+</html>
