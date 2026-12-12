@@ -1,0 +1,750 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Earnings</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f7f8fc;
+            color: #202333;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: #191d2e;
+            color: white;
+            padding: 28px 18px;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 42px 12px;
+        }
+
+        .brand span {
+            color: #ff7548;
+        }
+
+        .nav-title {
+            color: #85899c;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin-bottom: 14px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin: 5px 0;
+            color: #b7bbcb;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #30354b;
+            color: white;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid #ff7548;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            width: 22px;
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 30px 36px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 32px;
+        }
+
+        .heading h1 {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .heading p {
+            color: #85899b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background: #ffe8df;
+            color: #e85d32;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 13px;
+        }
+
+        .profile-info small {
+            color: #9295a5;
+            font-size: 11px;
+        }
+
+        /* FILTER */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .toolbar h2 {
+            font-size: 17px;
+        }
+
+        select {
+            padding: 11px 15px;
+            border: 1px solid #e7e8ef;
+            background: white;
+            border-radius: 9px;
+            color: #303448;
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* STAT CARDS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            border: 1px solid #f0f0f4;
+            box-shadow: 0 4px 18px rgba(20, 25, 50, .025);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #85899b;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+        }
+
+        .orange { background: #fff0e9; }
+        .green { background: #e9f9f0; }
+        .blue { background: #eaf2ff; }
+        .purple { background: #f2edff; }
+
+        .stat-card h2 {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .stat-note {
+            font-size: 11px;
+            color: #999cac;
+        }
+
+        /* CONTENT GRID */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #f0f0f4;
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 4px 18px rgba(20, 25, 50, .025);
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .panel-header h3 {
+            font-size: 16px;
+        }
+
+        .panel-header p {
+            font-size: 11px;
+            color: #999cac;
+            margin-top: 5px;
+        }
+
+        .chart-wrap {
+            height: 260px;
+            position: relative;
+        }
+
+        /* BREAKDOWN */
+        .earning-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #f0f0f4;
+        }
+
+        .earning-row:last-child {
+            border-bottom: none;
+        }
+
+        .earning-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .earning-symbol {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #f5f5fa;
+        }
+
+        .earning-left strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .earning-left small {
+            color: #999cac;
+            font-size: 10px;
+        }
+
+        .earning-value {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* TRANSACTIONS */
+        .transactions {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            border: 1px solid #f0f0f4;
+            overflow: hidden;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px;
+        }
+
+        th {
+            color: #999cac;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 14px 12px;
+            background: #fafbfe;
+        }
+
+        td {
+            padding: 17px 12px;
+            border-bottom: 1px solid #f1f1f5;
+            font-size: 12px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .paid {
+            background: #e9f9f0;
+            color: #16854a;
+        }
+
+        .pending {
+            background: #fff5df;
+            color: #b77916;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999cac;
+            padding: 35px 10px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 0 5px;
+            color: #a0a2b0;
+            font-size: 11px;
+        }
+
+        @media(max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 70px;
+                padding: 20px 9px;
+            }
+
+            .brand {
+                font-size: 17px;
+                margin: 0 0 35px;
+                text-align: center;
+            }
+
+            .brand span,
+            .brand-name,
+            .nav-title,
+            .nav-text {
+                display: none;
+            }
+
+            .nav-link {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+                padding: 22px 14px;
+            }
+
+            .heading h1 {
+                font-size: 21px;
+            }
+
+            .profile-info {
+                display: none;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 19px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .stat-icon {
+                width: 31px;
+                height: 31px;
+                font-size: 15px;
+            }
+
+            .panel,
+            .transactions {
+                padding: 16px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span>Foodie</span><span class="brand-name">Hub</span>
+        </div>
+
+        <div class="nav-title">OWNER MENU</div>
+
+        <nav>
+            <a href="owner.html" class="nav-link">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="owner-restaurant.html" class="nav-link">
+                <span class="nav-icon">🏪</span>
+                <span class="nav-text">My Restaurant</span>
+            </a>
+
+            <a href="owner-menu.html" class="nav-link">
+                <span class="nav-icon">🍔</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a href="owner-orders.html" class="nav-link">
+                <span class="nav-icon">📦</span>
+                <span class="nav-text">Orders</span>
+            </a>
+
+            <a href="earnings.html" class="nav-link active">
+                <span class="nav-icon">💰</span>
+                <span class="nav-text">Earnings</span>
+            </a>
+
+            <a href="owner-profile.html" class="nav-link">
+                <span class="nav-icon">👤</span>
+                <span class="nav-text">My Profile</span>
+            </a>
+        </nav>
+
+        <a href="#" class="nav-link" id="logoutBtn" style="margin-top:35px;">
+            <span class="nav-icon">↪</span>
+            <span class="nav-text">Logout</span>
+        </a>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="heading">
+                <h1>Earnings Overview 💰</h1>
+                <p>Track your restaurant revenue and transactions.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">O</div>
+                <div class="profile-info">
+                    <strong>Restaurant Owner</strong>
+                    <small>Owner Account</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- FILTER -->
+        <section class="toolbar">
+            <h2>Financial Summary</h2>
+
+            <select id="periodFilter">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 3 Months</option>
+                <option value="365">This Year</option>
+            </select>
+        </section>
+
+        <!-- STATS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Earnings</span>
+                    <span class="stat-icon orange">💰</span>
+                </div>
+                <h2 id="totalEarnings">—</h2>
+                <div class="stat-note">Lifetime revenue</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Today's Earnings</span>
+                    <span class="stat-icon green">📈</span>
+                </div>
+                <h2 id="todayEarnings">—</h2>
+                <div class="stat-note">Revenue today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Monthly Earnings</span>
+                    <span class="stat-icon blue">📅</span>
+                </div>
+                <h2 id="monthlyEarnings">—</h2>
+                <div class="stat-note">Revenue this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Completed Orders</span>
+                    <span class="stat-icon purple">🛍️</span>
+                </div>
+                <h2 id="completedOrders">—</h2>
+                <div class="stat-note">Successfully completed</div>
+            </div>
+
+        </section>
+
+        <!-- CHART AND BREAKDOWN -->
+        <section class="content-grid">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Revenue Analytics</h3>
+                        <p>Your earnings over time</p>
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Earnings Breakdown</h3>
+                        <p>Payment overview</p>
+                    </div>
+                </div>
+
+                <div class="earning-row">
+                    <div class="earning-left">
+                        <div class="earning-symbol">💳</div>
+                        <div>
+                            <strong>Online Payments</strong>
+                            <small>Razorpay payments</small>
+                        </div>
+                    </div>
+                    <span class="earning-value" id="onlineEarnings">—</span>
+                </div>
+
+                <div class="earning-row">
+                    <div class="earning-left">
+                        <div class="earning-symbol">💵</div>
+                        <div>
+                            <strong>Cash Payments</strong>
+                            <small>Cash on delivery</small>
+                        </div>
+                    </div>
+                    <span class="earning-value" id="cashEarnings">—</span>
+                </div>
+
+                <div class="earning-row">
+                    <div class="earning-left">
+                        <div class="earning-symbol">⏳</div>
+                        <div>
+                            <strong>Pending Payments</strong>
+                            <small>Awaiting confirmation</small>
+                        </div>
+                    </div>
+                    <span class="earning-value" id="pendingEarnings">—</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section class="transactions">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Recent Transactions</h3>
+                    <p>Latest restaurant payment activity</p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ORDER ID</th>
+                            <th>DATE</th>
+                            <th>PAYMENT METHOD</th>
+                            <th>AMOUNT</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTable">
+                        <tr>
+                            <td colspan="5" class="empty">
+                                Earnings data is not connected yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <div class="footer">
+            © 2026 FoodieHub. All rights reserved.
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    // Authentication check
+    const token = sessionStorage.getItem("token");
+    const role = sessionStorage.getItem("role");
+
+    if (!token) {
+        window.location.href = "login.html";
+    }
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", function(e) {
+        e.preventDefault();
+
+        sessionStorage.removeItem("token");
+        sessionStorage.removeItem("role");
+
+        window.location.href = "login.html";
+    });
+
+    // Revenue chart
+    const ctx = document.getElementById("revenueChart");
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            datasets: [{
+                label: "Revenue",
+                data: [0, 0, 0, 0, 0, 0, 0],
+                borderColor: "#ff7548",
+                backgroundColor: "rgba(255,117,72,0.10)",
+                fill: true,
+                tension: 0.4,
+                borderWidth: 3,
+                pointRadius: 4,
+                pointBackgroundColor: "#ff7548"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: value => "₹" + value
+                    },
+                    grid: {
+                        color: "#f1f1f5"
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Earnings API integration will be added after
+    // confirming the actual backend earnings endpoint.
+</script>
+
+</body>
+</html>
