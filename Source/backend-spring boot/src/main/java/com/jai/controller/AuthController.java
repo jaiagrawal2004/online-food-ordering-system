@@ -116,30 +116,23 @@ public class AuthController {
         User existingUser = userRepository.findByEmail(email);
 
         if (existingUser != null) {
-            throw new UserException(
-                    "Email is already registered");
+            throw new UserException("Email is already registered");
         }
 
-        // Public signup: Customer only
         USER_ROLE role = USER_ROLE.ROLE_CUSTOMER;
 
         User createdUser = new User();
 
         createdUser.setFullName(fullName);
         createdUser.setEmail(email);
-        createdUser.setPassword(
-                passwordEncoder.encode(password));
+        createdUser.setPassword(passwordEncoder.encode(password));
         createdUser.setRole(role);
-
-        // Default customer status
         createdUser.setStatus("ACTIVE");
 
         User savedUser = userRepository.save(createdUser);
 
-        // Create customer cart
         Cart cart = new Cart();
         cart.setCustomer(savedUser);
-
         cartRepository.save(cart);
 
         List<GrantedAuthority> authorities = new ArrayList<>();
@@ -213,8 +206,7 @@ public class AuthController {
         try {
             role = USER_ROLE.valueOf(roleName);
         } catch (IllegalArgumentException ex) {
-            throw new BadCredentialsException(
-                    "Invalid user role");
+            throw new BadCredentialsException("Invalid user role");
         }
 
         AuthResponse authResponse = new AuthResponse();
@@ -266,14 +258,25 @@ public class AuthController {
             throw e;
         }
 
-        boolean passwordMatches =
-                passwordEncoder.matches(
-                        password,
-                        userDetails.getPassword());
+        // Temporary safe diagnostic logs
+        System.out.println("LOGIN CHECK: Password length = "
+                + password.length());
 
-        System.out.println(
-                "LOGIN CHECK: Password matches = "
-                        + passwordMatches);
+        String storedHash = userDetails.getPassword();
+
+        System.out.println("LOGIN CHECK: Stored hash length = "
+                + (storedHash == null ? 0 : storedHash.length()));
+
+        System.out.println("LOGIN CHECK: Hash prefix = "
+                + (storedHash != null && storedHash.length() >= 4
+                        ? storedHash.substring(0, 4)
+                        : "INVALID"));
+
+        boolean passwordMatches =
+                passwordEncoder.matches(password, storedHash);
+
+        System.out.println("LOGIN CHECK: Password matches = "
+                + passwordMatches);
 
         if (!passwordMatches) {
             throw new BadCredentialsException(
@@ -308,8 +311,7 @@ public class AuthController {
         }
 
         PasswordResetToken resetToken =
-                passwordResetTokenService.findByToken(
-                        req.getToken());
+                passwordResetTokenService.findByToken(req.getToken());
 
         if (resetToken == null) {
             throw new UserException("Invalid reset token");
@@ -319,8 +321,7 @@ public class AuthController {
 
             passwordResetTokenService.delete(resetToken);
 
-            throw new UserException(
-                    "Reset token has expired");
+            throw new UserException("Reset token has expired");
         }
 
         User resetUser = resetToken.getUser();
@@ -333,9 +334,7 @@ public class AuthController {
 
         ApiResponse response = new ApiResponse();
 
-        response.setMessage(
-                "Password updated successfully.");
-
+        response.setMessage("Password updated successfully.");
         response.setStatus(true);
 
         return ResponseEntity.ok(response);
