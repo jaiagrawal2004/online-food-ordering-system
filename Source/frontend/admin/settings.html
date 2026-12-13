@@ -1,0 +1,862 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodieHub | Admin Settings</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f7f8fc;
+    color: #242638;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 250px;
+    background: #fff;
+    border-right: 1px solid #eeeef2;
+    padding: 28px 18px;
+    position: fixed;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.brand {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 10px 40px;
+}
+
+.brand span {
+    color: #ff7548;
+}
+
+.sidebar-label {
+    color: #a0a3b1;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0 12px 14px;
+    letter-spacing: 1px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar nav a {
+    text-decoration: none;
+    color: #777b8d;
+    padding: 12px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #fff0eb;
+    color: #ff7548;
+}
+
+.logout-btn {
+    margin-top: auto;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: #fff0eb;
+    color: #f15e36;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Main */
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    padding: 35px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.topbar p {
+    color: #9295a3;
+    font-size: 13px;
+}
+
+.admin-tag {
+    background: #fff0eb;
+    color: #f16b43;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Settings Layout */
+
+.settings-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 22px;
+}
+
+.settings-menu,
+.settings-content {
+    background: white;
+    border: 1px solid #eeeef2;
+    border-radius: 13px;
+    padding: 22px;
+}
+
+.settings-menu h3 {
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+.settings-tab {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: left;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #777b8d;
+    cursor: pointer;
+    margin-bottom: 5px;
+}
+
+.settings-tab.active,
+.settings-tab:hover {
+    background: #fff0eb;
+    color: #ff7548;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.content-heading {
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eeeef2;
+    margin-bottom: 22px;
+}
+
+.content-heading h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.content-heading p {
+    color: #9295a3;
+    font-size: 12px;
+}
+
+/* Form */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    max-width: 500px;
+    padding: 12px 14px;
+    border: 1px solid #e4e5ec;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #ff7548;
+}
+
+.help-text {
+    font-size: 11px;
+    color: #999;
+    margin-top: 6px;
+}
+
+.primary-btn {
+    border: none;
+    background: #ff7548;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary-btn:hover {
+    background: #ed6135;
+}
+
+/* Toggle */
+
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #f0f0f4;
+}
+
+.toggle-row h4 {
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.toggle-row p {
+    font-size: 11px;
+    color: #999;
+}
+
+.switch {
+    position: relative;
+    width: 45px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #d6d7df;
+    border-radius: 30px;
+    transition: .3s;
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .3s;
+}
+
+.switch input:checked + .slider {
+    background: #ff7548;
+}
+
+.switch input:checked + .slider:before {
+    transform: translateX(21px);
+}
+
+.danger-zone {
+    border: 1px solid #ffdada;
+    background: #fffafa;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 25px;
+}
+
+.danger-zone h4 {
+    color: #df4e4e;
+    margin-bottom: 8px;
+}
+
+.danger-zone p {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 15px;
+}
+
+.danger-btn {
+    border: none;
+    background: #e84e4e;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.message {
+    margin-top: 15px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .settings-menu h3 {
+        width: 100%;
+    }
+
+    .settings-tab {
+        width: auto;
+    }
+}
+
+@media(max-width: 600px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin: 0;
+        width: 100%;
+        padding: 18px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">Foodie<span>Hub</span></div>
+
+        <p class="sidebar-label">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="customers.html">Customers</a>
+            <a href="owners.html">Restaurant Owners</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="food.html">Food Management</a>
+            <a href="categories.html">Categories</a>
+            <a href="orders.html">Orders</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="coupons.html">Coupons</a>
+            <a href="profile.html">My Profile</a>
+            <a href="settings.html" class="active">Settings</a>
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2>Settings</h2>
+                <p>Manage your FoodieHub admin preferences.</p>
+            </div>
+
+            <div class="admin-tag">Administrator</div>
+        </header>
+
+        <div class="settings-layout">
+
+            <!-- Settings Menu -->
+            <div class="settings-menu">
+
+                <h3>Settings Menu</h3>
+
+                <button class="settings-tab active"
+                    onclick="showTab('general', this)">
+                    General Settings
+                </button>
+
+                <button class="settings-tab"
+                    onclick="showTab('security', this)">
+                    Security
+                </button>
+
+                <button class="settings-tab"
+                    onclick="showTab('notifications', this)">
+                    Notifications
+                </button>
+
+                <button class="settings-tab"
+                    onclick="showTab('preferences', this)">
+                    Preferences
+                </button>
+
+            </div>
+
+            <!-- Settings Content -->
+            <div class="settings-content">
+
+                <!-- General -->
+                <section class="tab-content active" id="general">
+
+                    <div class="content-heading">
+                        <h3>General Settings</h3>
+                        <p>Manage basic website information.</p>
+                    </div>
+
+                    <form id="generalForm">
+
+                        <div class="form-group">
+                            <label>Website Name</label>
+                            <input type="text" id="siteName"
+                                value="FoodieHub" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Support Email</label>
+                            <input type="email" id="supportEmail"
+                                placeholder="support@foodiehub.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Currency</label>
+                            <select id="currency">
+                                <option value="INR">Indian Rupee (₹)</option>
+                                <option value="USD">US Dollar ($)</option>
+                                <option value="EUR">Euro (€)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time Zone</label>
+                            <select id="timezone">
+                                <option value="Asia/Kolkata">India (IST)</option>
+                                <option value="UTC">UTC</option>
+                            </select>
+                        </div>
+
+                        <button class="primary-btn" type="submit">
+                            Save General Settings
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <!-- Security -->
+                <section class="tab-content" id="security">
+
+                    <div class="content-heading">
+                        <h3>Security Settings</h3>
+                        <p>Manage your administrator password.</p>
+                    </div>
+
+                    <form id="passwordForm">
+
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="currentPassword"
+                                placeholder="Enter current password" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="newPassword"
+                                placeholder="Enter new password" minlength="8" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" id="confirmPassword"
+                                placeholder="Confirm new password" minlength="8" required>
+                        </div>
+
+                        <button class="primary-btn" type="submit">
+                            Update Password
+                        </button>
+
+                    </form>
+
+                    <div class="danger-zone">
+                        <h4>Logout from Account</h4>
+                        <p>End your current admin session on this device.</p>
+                        <button class="danger-btn" onclick="logout()">
+                            Logout
+                        </button>
+                    </div>
+
+                </section>
+
+                <!-- Notifications -->
+                <section class="tab-content" id="notifications">
+
+                    <div class="content-heading">
+                        <h3>Notification Settings</h3>
+                        <p>Choose which notifications you want to receive.</p>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <h4>New Order Notifications</h4>
+                            <p>Get notified when a new order is placed.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="newOrders" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <h4>New Customer Notifications</h4>
+                            <p>Get notified when a customer registers.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="newCustomers" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <h4>Restaurant Registration</h4>
+                            <p>Get notified about new restaurant registrations.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="newRestaurants" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div>
+                            <h4>Email Notifications</h4>
+                            <p>Receive important updates by email.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="emailNotifications">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <br>
+
+                    <button class="primary-btn" onclick="saveNotifications()">
+                        Save Notifications
+                    </button>
+
+                </section>
+
+                <!-- Preferences -->
+                <section class="tab-content" id="preferences">
+
+                    <div class="content-heading">
+                        <h3>Admin Preferences</h3>
+                        <p>Customize your admin panel experience.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dashboard Display</label>
+                        <select id="dashboardView">
+                            <option value="default">Default View</option>
+                            <option value="compact">Compact View</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select id="language">
+                            <option value="English">English</option>
+                            <option value="Hindi">Hindi</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Items Per Page</label>
+                        <select id="itemsPerPage">
+                            <option value="10">10 Items</option>
+                            <option value="20">20 Items</option>
+                            <option value="50">50 Items</option>
+                        </select>
+                    </div>
+
+                    <button class="primary-btn" onclick="savePreferences()">
+                        Save Preferences
+                    </button>
+
+                </section>
+
+                <p class="message" id="message"></p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+/* Admin Access */
+
+const token = sessionStorage.getItem("token");
+const role = sessionStorage.getItem("role");
+
+if (!token) {
+    window.location.href = "../login.html";
+}
+
+if (role !== "ROLE_ADMIN") {
+    alert("Access denied! Admin only.");
+    window.location.href = "../login.html";
+}
+
+/* Tab Switching */
+
+function showTab(tabId, button) {
+
+    document.querySelectorAll(".tab-content").forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    document.querySelectorAll(".settings-tab").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    document.getElementById(tabId).classList.add("active");
+    button.classList.add("active");
+
+    document.getElementById("message").textContent = "";
+}
+
+/* Message */
+
+function showMessage(message, success = true) {
+
+    const element = document.getElementById("message");
+
+    element.textContent = message;
+    element.style.color = success ? "#219653" : "#e34f4f";
+
+    setTimeout(() => {
+        element.textContent = "";
+    }, 3000);
+}
+
+/* General Settings */
+
+const generalFields = [
+    "siteName",
+    "supportEmail",
+    "currency",
+    "timezone"
+];
+
+function loadGeneralSettings() {
+
+    generalFields.forEach(id => {
+        const saved = localStorage.getItem("admin_" + id);
+
+        if (saved !== null) {
+            document.getElementById(id).value = saved;
+        }
+    });
+}
+
+document.getElementById("generalForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    generalFields.forEach(id => {
+        localStorage.setItem(
+            "admin_" + id,
+            document.getElementById(id).value
+        );
+    });
+
+    showMessage("General settings saved on this browser!");
+});
+
+/* Notifications */
+
+const notificationFields = [
+    "newOrders",
+    "newCustomers",
+    "newRestaurants",
+    "emailNotifications"
+];
+
+function loadNotifications() {
+
+    notificationFields.forEach(id => {
+
+        const saved = localStorage.getItem("admin_" + id);
+
+        if (saved !== null) {
+            document.getElementById(id).checked = saved === "true";
+        }
+
+    });
+
+}
+
+function saveNotifications() {
+
+    notificationFields.forEach(id => {
+
+        localStorage.setItem(
+            "admin_" + id,
+            document.getElementById(id).checked
+        );
+
+    });
+
+    showMessage("Notification preferences saved on this browser!");
+}
+
+/* Preferences */
+
+const preferenceFields = [
+    "dashboardView",
+    "language",
+    "itemsPerPage"
+];
+
+function loadPreferences() {
+
+    preferenceFields.forEach(id => {
+
+        const saved = localStorage.getItem("admin_" + id);
+
+        if (saved !== null) {
+            document.getElementById(id).value = saved;
+        }
+
+    });
+
+}
+
+function savePreferences() {
+
+    preferenceFields.forEach(id => {
+
+        localStorage.setItem(
+            "admin_" + id,
+            document.getElementById(id).value
+        );
+
+    });
+
+    showMessage("Preferences saved on this browser!");
+}
+
+/* Change Password */
+
+document.getElementById("passwordForm").addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const current = document.getElementById("currentPassword").value;
+    const newPass = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmPassword").value;
+
+    if (newPass.length < 8) {
+        showMessage("New password must contain at least 8 characters.", false);
+        return;
+    }
+
+    if (newPass !== confirm) {
+        showMessage("New password and confirm password do not match.", false);
+        return;
+    }
+
+    showMessage(
+        "Password change API is not connected yet. No password was changed.",
+        false
+    );
+
+});
+
+/* Logout */
+
+function logout() {
+    sessionStorage.clear();
+    window.location.href = "../login.html";
+}
+
+/* Load Saved Settings */
+
+loadGeneralSettings();
+loadNotifications();
+loadPreferences();
+
+</script>
+
+</body>
+</html>
