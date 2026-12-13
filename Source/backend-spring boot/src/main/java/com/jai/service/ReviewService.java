@@ -18,4 +18,7 @@ public interface ReviewService {
     public double calculateAverageRating(List<Review> reviews);
 
     public List<Review> getRestaurantReviews(User owner) throws UserException;
+
+    // ADMIN: Get all reviews
+    public List<Review> getAllReviews();
 }

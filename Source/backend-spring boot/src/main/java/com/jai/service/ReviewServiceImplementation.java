@@ -100,4 +100,11 @@ public class ReviewServiceImplementation implements ReviewService {
                         restaurant.getId()
                 );
     }
+
+    // ADMIN: GET ALL REVIEWS
+    @Override
+    public List<Review> getAllReviews() {
+
+        return reviewRepository.findAllByOrderByCreatedAtDesc();
+    }
 }

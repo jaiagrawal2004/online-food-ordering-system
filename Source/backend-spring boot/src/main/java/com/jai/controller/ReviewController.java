@@ -2,6 +2,7 @@
 package com.jai.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.jai.Exception.ReviewException;
 import com.jai.Exception.UserException;
+import com.jai.domain.USER_ROLE;
+import com.jai.dto.AdminReviewDto;
 import com.jai.model.Review;
 import com.jai.model.User;
 import com.jai.request.ReviewRequest;
@@ -33,7 +36,10 @@ public class ReviewController {
     @Autowired
     private UserService userService;
 
+    // ==========================================
     // CUSTOMER: SUBMIT REVIEW
+    // ==========================================
+
     @PostMapping("/review")
     public ResponseEntity<Review> createReview(
             @RequestBody ReviewRequest review,
@@ -48,7 +54,10 @@ public class ReviewController {
         return ResponseEntity.ok(submittedReview);
     }
 
+    // ==========================================
     // OWNER: GET OWN RESTAURANT REVIEWS
+    // ==========================================
+
     @GetMapping("/owner/reviews")
     public ResponseEntity<List<Review>> getRestaurantReviews(
             @RequestHeader("Authorization") String jwt
@@ -62,21 +71,78 @@ public class ReviewController {
         return ResponseEntity.ok(reviews);
     }
 
-    // DELETE REVIEW
+    // ==========================================
+    // ADMIN: GET ALL REVIEWS
+    // ==========================================
+
+    @GetMapping("/admin/reviews")
+    public ResponseEntity<List<AdminReviewDto>> getAllReviews(
+            @RequestHeader("Authorization") String jwt
+    ) throws UserException {
+
+        User admin = userService.findUserProfileByJwt(jwt);
+
+        if (admin.getRole() != USER_ROLE.ROLE_ADMIN) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        List<AdminReviewDto> reviews =
+                reviewService.getAllReviews()
+                        .stream()
+                        .map(review -> new AdminReviewDto(
+                                review.getId(),
+
+                                review.getCustomer() != null
+                                        ? review.getCustomer().getFullName()
+                                        : "Unknown",
+
+                                review.getCustomer() != null
+                                        ? review.getCustomer().getEmail()
+                                        : "",
+
+                                review.getRestaurant() != null
+                                        ? review.getRestaurant().getName()
+                                        : "Unknown",
+
+                                review.getMessage(),
+
+                                review.getRating(),
+
+                                review.getCreatedAt()
+                        ))
+                        .collect(Collectors.toList());
+
+        return ResponseEntity.ok(reviews);
+    }
+
+    // ==========================================
+    // ADMIN: DELETE REVIEW
+    // ==========================================
+
     @DeleteMapping("/delete/{reviewId}")
     public ResponseEntity<String> deleteReview(
-            @PathVariable Long reviewId
-    ) throws ReviewException {
+            @PathVariable Long reviewId,
+            @RequestHeader("Authorization") String jwt
+    ) throws ReviewException, UserException {
+
+        User admin = userService.findUserProfileByJwt(jwt);
+
+        if (admin.getRole() != USER_ROLE.ROLE_ADMIN) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Only admin can delete reviews");
+        }
 
         reviewService.deleteReview(reviewId);
 
-        return new ResponseEntity<>(
-                "Review deleted successfully",
-                HttpStatus.OK
+        return ResponseEntity.ok(
+                "Review deleted successfully"
         );
     }
 
+    // ==========================================
     // CALCULATE AVERAGE RATING
+    // ==========================================
+
     @GetMapping("/average-rating")
     public ResponseEntity<Double> calculateAverageRating(
             @RequestBody List<Review> reviews

@@ -1,0 +1,883 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Owners | FoodieHub Admin</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "DM Sans", sans-serif;
+}
+
+body {
+    background: #f5f6fa;
+    color: #25283a;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #191d30;
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 38px 10px;
+}
+
+.logo span {
+    color: #ff784f;
+}
+
+.sidebar-label {
+    color: #858ba1;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 0 10px 15px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar nav a {
+    text-decoration: none;
+    color: #c4c8d6;
+    padding: 13px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #ff784f;
+    color: white;
+}
+
+.logout-btn {
+    margin-top: auto;
+    padding: 13px;
+    border: 1px solid #41465b;
+    border-radius: 9px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+    margin-bottom: 6px;
+}
+
+.topbar p {
+    color: #858a9a;
+    font-size: 13px;
+}
+
+.admin-badge {
+    background: #fff0e9;
+    color: #e96d45;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hero {
+    background: linear-gradient(115deg, #272c45, #454c6c);
+    color: white;
+    border-radius: 16px;
+    padding: 27px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.hero small {
+    color: #ffb49b;
+    letter-spacing: 2px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hero h2 {
+    font-size: 25px;
+    margin: 10px 0 7px;
+}
+
+.hero p {
+    color: #d0d3df;
+    font-size: 13px;
+}
+
+.hero-icon {
+    font-size: 48px;
+    background: #ffffff1c;
+    padding: 16px;
+    border-radius: 15px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: white;
+    padding: 21px;
+    border-radius: 13px;
+    box-shadow: 0 4px 18px #22263b08;
+}
+
+.stat-card span {
+    color: #858a9a;
+    font-size: 12px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+.panel {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 18px #22263b08;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    font-size: 19px;
+}
+
+.panel-heading p {
+    font-size: 12px;
+    color: #858a9a;
+    margin-top: 5px;
+}
+
+.toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.toolbar input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #e1e3eb;
+    border-radius: 8px;
+    outline: none;
+    font-size: 13px;
+}
+
+.toolbar input:focus {
+    border-color: #ff784f;
+}
+
+.btn {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #ff784f;
+    color: white;
+}
+
+.btn-secondary {
+    background: #f0f1f5;
+    color: #45495a;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+thead {
+    background: #f7f8fb;
+}
+
+th {
+    color: #777d8f;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    text-align: left;
+    padding: 14px 12px;
+}
+
+td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #f0f1f5;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.owner-name {
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.owner-email {
+    color: #858a9a;
+    margin-top: 4px;
+    display: block;
+}
+
+.role-badge,
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.role-badge {
+    background: #edf1ff;
+    color: #5268b5;
+}
+
+.status-approved {
+    background: #e7f8ed;
+    color: #188449;
+}
+
+.status-pending {
+    background: #fff4df;
+    color: #b87918;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #858a9a;
+    font-size: 13px;
+}
+
+.message {
+    display: none;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.message.error {
+    display: block;
+    background: #fff0ef;
+    color: #d53d35;
+}
+
+.message.success {
+    display: block;
+    background: #e9f8ef;
+    color: #168346;
+}
+
+.info {
+    background: #fffaf1;
+    border: 1px solid #f6e9cf;
+    border-radius: 10px;
+    padding: 15px;
+    color: #777b87;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media(max-width: 850px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .logout-btn {
+        margin-top: 20px;
+    }
+
+    .main {
+        padding: 20px;
+    }
+}
+
+@media(max-width: 600px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hero {
+        padding: 20px;
+    }
+
+    .hero h2 {
+        font-size: 20px;
+    }
+
+    .hero-icon {
+        font-size: 32px;
+        padding: 10px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">Foodie<span>Hub</span></div>
+
+        <p class="sidebar-label">ADMIN PANEL</p>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="users.html">Users</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="owners.html" class="active">Restaurant Owners</a>
+            <a href="food.html">Food Management</a>
+            <a href="categories.html">Categories</a>
+            <a href="orders.html">Orders</a>
+        </nav>
+
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+
+    </aside>
+
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Restaurant Owners</h1>
+                <p>View and manage restaurant owner accounts.</p>
+            </div>
+
+            <div class="admin-badge">Administrator</div>
+        </header>
+
+
+        <section class="hero">
+            <div>
+                <small>FOODIEHUB ADMIN</small>
+                <h2>Owner Management 👨‍🍳</h2>
+                <p>Monitor registered and pending restaurant owners.</p>
+            </div>
+
+            <div class="hero-icon">🏪</div>
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>Total Restaurant Owners</span>
+                <h2 id="totalOwners">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Pending Owners</span>
+                <h2 id="pendingOwners">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <span>Other Registered Owners</span>
+                <h2 id="approvedOwners">0</h2>
+            </div>
+
+        </section>
+
+
+        <!-- OWNERS TABLE -->
+
+        <section class="panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>All Restaurant Owners</h2>
+                    <p>Owner information retrieved from your backend.</p>
+                </div>
+
+                <button class="btn btn-secondary" id="refreshBtn">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <div class="toolbar">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search owner by name or email..."
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Owner</th>
+                            <th>User ID</th>
+                            <th>Role</th>
+                            <th>Restaurant</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ownersTableBody">
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                Loading owners...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="info">
+                <strong>Note:</strong> Your current backend provides APIs
+                for listing all users and pending restaurant owners.
+                Approval, rejection, activation and deletion actions are
+                not available in the supplied controller yet.
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="../js/api.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const tableBody = document.getElementById("ownersTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const message = document.getElementById("message");
+
+    let allOwners = [];
+    let pendingIds = new Set();
+
+
+    // ==========================================
+    // AUTHENTICATION
+    // ==========================================
+
+    if (typeof ApiService === "undefined") {
+        alert("API service not found. Check api.js.");
+        return;
+    }
+
+    const token = ApiService.getToken();
+    const role = sessionStorage.getItem("role");
+
+    if (!token) {
+        window.location.href = "../login.html";
+        return;
+    }
+
+    if (role !== "ROLE_ADMIN") {
+        alert("Access denied! Admin only.");
+        window.location.href = "../login.html";
+        return;
+    }
+
+
+    // ==========================================
+    // ESCAPE HTML
+    // ==========================================
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+
+    // ==========================================
+    // GET LIST FROM RESPONSE
+    // ==========================================
+
+    function getList(response) {
+
+        if (Array.isArray(response)) return response;
+
+        if (Array.isArray(response?.content)) return response.content;
+
+        if (Array.isArray(response?.data)) return response.data;
+
+        if (Array.isArray(response?.users)) return response.users;
+
+        return [];
+
+    }
+
+
+    // ==========================================
+    // LOAD OWNERS
+    // ==========================================
+
+    async function loadOwners() {
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty">Loading owners...</td>
+            </tr>
+        `;
+
+        message.className = "message";
+
+        try {
+
+            const [usersResponse, pendingResponse] = await Promise.all([
+                ApiService.get("/api/customers"),
+                ApiService.get("/api/pending-customers")
+            ]);
+
+            const users = getList(usersResponse);
+            const pending = getList(pendingResponse);
+
+            pendingIds = new Set(
+                pending.map(user => String(user.id))
+            );
+
+            // Only restaurant owner roles
+            const owners = users.filter(user =>
+                String(user.role || "")
+                    .toUpperCase()
+                    .includes("RESTAURANT_OWNER")
+            );
+
+            // Include pending owners even if not present in all-users result
+            const ownerMap = new Map();
+
+            owners.forEach(user => {
+                ownerMap.set(String(user.id), user);
+            });
+
+            pending.forEach(user => {
+                const key = String(user.id);
+
+                if (!ownerMap.has(key)) {
+                    ownerMap.set(key, user);
+                }
+            });
+
+            allOwners = Array.from(ownerMap.values());
+
+            updateStats();
+
+            renderOwners(allOwners);
+
+        } catch (error) {
+
+            console.error("Owners loading error:", error);
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty">
+                        Unable to load owners.
+                    </td>
+                </tr>
+            `;
+
+            message.textContent =
+                error.message || "Please check your backend and try again.";
+
+            message.className = "message error";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // UPDATE STATISTICS
+    // ==========================================
+
+    function updateStats() {
+
+        const pendingCount = allOwners.filter(owner =>
+            pendingIds.has(String(owner.id))
+        ).length;
+
+        document.getElementById("totalOwners").textContent =
+            allOwners.length;
+
+        document.getElementById("pendingOwners").textContent =
+            pendingCount;
+
+        document.getElementById("approvedOwners").textContent =
+            allOwners.length - pendingCount;
+
+    }
+
+
+    // ==========================================
+    // RENDER OWNERS
+    // ==========================================
+
+    function renderOwners(owners) {
+
+        if (!owners.length) {
+
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="empty">
+                        No restaurant owners found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tableBody.innerHTML = owners.map(owner => {
+
+            const name =
+                owner.fullName ||
+                owner.name ||
+                "Owner";
+
+            const email =
+                owner.email || "Email unavailable";
+
+            const id = owner.id ?? "-";
+
+            const roleName =
+                String(owner.role || "ROLE_RESTAURANT_OWNER")
+                    .replaceAll("ROLE_", "")
+                    .replaceAll("_", " ");
+
+            const restaurantName =
+                owner.restaurant?.name ||
+                owner.restaurantName ||
+                "Not available";
+
+            const isPending =
+                pendingIds.has(String(owner.id));
+
+            return `
+
+                <tr>
+
+                    <td>
+                        <div class="owner-name">
+                            ${escapeHTML(name)}
+                        </div>
+
+                        <span class="owner-email">
+                            ${escapeHTML(email)}
+                        </span>
+                    </td>
+
+                    <td>${escapeHTML(id)}</td>
+
+                    <td>
+                        <span class="role-badge">
+                            ${escapeHTML(roleName)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(restaurantName)}
+                    </td>
+
+                    <td>
+                        <span class="status-badge ${
+                            isPending ? "status-pending" : "status-approved"
+                        }">
+                            ${isPending ? "Pending" : "Registered"}
+                        </span>
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    // ==========================================
+    // SEARCH OWNERS
+    // ==========================================
+
+    searchInput.addEventListener("input", () => {
+
+        const keyword = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        const filtered = allOwners.filter(owner => {
+
+            const name = String(
+                owner.fullName || owner.name || ""
+            ).toLowerCase();
+
+            const email = String(
+                owner.email || ""
+            ).toLowerCase();
+
+            const id = String(owner.id || "");
+
+            return (
+                name.includes(keyword) ||
+                email.includes(keyword) ||
+                id.includes(keyword)
+            );
+
+        });
+
+        renderOwners(filtered);
+
+    });
+
+
+    // ==========================================
+    // REFRESH
+    // ==========================================
+
+    document.getElementById("refreshBtn")
+        .addEventListener("click", () => {
+
+            searchInput.value = "";
+
+            loadOwners();
+
+        });
+
+
+    // ==========================================
+    // LOGOUT
+    // ==========================================
+
+    document.getElementById("logoutBtn")
+        .addEventListener("click", () => {
+
+            ApiService.clearToken();
+
+            sessionStorage.removeItem("role");
+
+            window.location.href = "../login.html";
+
+        });
+
+
+    // ==========================================
+    // START
+    // ==========================================
+
+    loadOwners();
+
+});
+</script>
+
+</body>
+</html>
