@@ -251,3 +251,7 @@ const ApiService = {
     }
 
 };
+// Make API service globally accessible
+window.ApiService = ApiService;
+window.API = API;
+window.API_BASE_URL = API_BASE_URL;
