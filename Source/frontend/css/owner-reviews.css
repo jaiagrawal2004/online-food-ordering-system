@@ -1,0 +1,417 @@
+
+/* ==========================================
+   FOODIEHUB - OWNER REVIEWS CSS
+========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+.review-card {
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+    transition: 0.25s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+}
+
+.review-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.review-customer {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.customer-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #fff0e8;
+    color: #ef6b35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.review-customer h3 {
+    margin: 0 0 5px;
+    color: #252525;
+    font-size: 15px;
+}
+
+.review-date {
+    font-size: 12px;
+    color: #929292;
+}
+
+.review-stars {
+    color: #f5a623;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.review-stars span {
+    color: #555;
+    font-size: 13px;
+    letter-spacing: 0;
+    margin-left: 5px;
+}
+
+.review-message {
+    margin: 20px 0 0;
+    color: #626262;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.rating-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 30px;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: #555;
+}
+
+.rating-bar {
+    height: 9px;
+    background: #eeeeee;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.rating-bar-fill {
+    height: 100%;
+    background: #f5a623;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.review-empty {
+    background: #fff;
+    padding: 40px 20px;
+    border: 1px dashed #dddddd;
+    border-radius: 15px;
+    text-align: center;
+    color: #777;
+}
+
+.review-empty h3 {
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.review-empty button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #ef6b35;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.review-empty button:hover {
+    background: #d95724;
+}
+
+@media (max-width: 600px) {
+    .review-card {
+        padding: 16px;
+    }
+
+    .review-card-header {
+        align-items: flex-start;
+    }
+
+    .review-stars {
+        font-size: 15px;
+    }
+}
+
+/* PAGE LAYOUT */
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f7f7f9;
+    color: #252525;
+}
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #20242c;
+    color: white;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 35px;
+}
+
+.sidebar-label {
+    color: #9da3ae;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.sidebar nav a {
+    color: #d5d8de;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #ef6b35;
+    color: white;
+}
+
+.logout-btn {
+    margin-top: auto;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #343a46;
+    color: white;
+    cursor: pointer;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.topbar {
+    background: white;
+    padding: 22px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+}
+
+.topbar h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+}
+
+.topbar p {
+    margin: 0;
+    color: #888;
+}
+
+.owner-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #ef6b35;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+.page-content {
+    padding: 30px;
+}
+
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.welcome-section h2 {
+    margin: 8px 0;
+}
+
+.eyebrow {
+    color: #ef6b35;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.refresh-btn {
+    background: #ef6b35;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.stat-card,
+.content-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #eeeeee;
+}
+
+.stat-card p {
+    color: #777;
+    font-size: 14px;
+}
+
+.stat-card h2 {
+    font-size: 27px;
+    margin: 10px 0;
+}
+
+.stat-icon {
+    font-size: 23px;
+}
+
+.content-card {
+    margin-bottom: 22px;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h3 {
+    margin: 0 0 7px;
+}
+
+.section-heading p {
+    color: #888;
+    margin: 0;
+    font-size: 13px;
+}
+
+.filter-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.filter-bar input,
+.filter-bar select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    min-width: 140px;
+}
+
+.filter-bar input {
+    flex: 1;
+}
+
+.loading-state,
+.empty-message {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+}
+
+.alert-message {
+    display: none;
+    padding: 13px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    background: #fff0ed;
+    color: #bd3d27;
+}
+
+.alert-message.success {
+    background: #e8f8ed;
+    color: #247a40;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-size: 12px;
+}
+
+@media(max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-content {
+        padding: 16px;
+    }
+
+    .topbar {
+        padding: 18px;
+    }
+
+    .filter-bar {
+        flex-direction: column;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
