@@ -1,0 +1,309 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: #f6f7fb;
+    color: #242938;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: #171b2e;
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 38px 10px;
+}
+
+.logo span {
+    color: #ff784f;
+}
+
+.sidebar-label {
+    color: #9298ac;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 0 10px 15px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar nav a {
+    color: #c2c6d4;
+    text-decoration: none;
+    padding: 13px 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: #ff784f;
+    color: white;
+}
+
+.logout-btn {
+    margin-top: auto;
+    padding: 13px;
+    border: 1px solid #444a60;
+    border-radius: 9px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.logout-btn:hover {
+    background: #ff784f;
+    border-color: #ff784f;
+}
+
+.main-content {
+    flex: 1;
+    padding: 35px;
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.topbar p {
+    color: #858b9c;
+    font-size: 14px;
+}
+
+.admin-badge {
+    background: #fff0e9;
+    color: #e96c43;
+    padding: 10px 17px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.welcome-card {
+    background: linear-gradient(120deg, #242941, #414968);
+    border-radius: 16px;
+    padding: 30px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.eyebrow {
+    color: #ffad91;
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.welcome-card h2 {
+    font-size: 25px;
+    margin: 12px 0 8px;
+}
+
+.welcome-card p {
+    color: #d1d4df;
+    font-size: 14px;
+}
+
+.category-icon {
+    font-size: 55px;
+    background: #ffffff1c;
+    padding: 17px;
+    border-radius: 15px;
+}
+
+.content-card,
+.info-card {
+    background: white;
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 4px 20px #2027470a;
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 20px;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    color: #858b9c;
+    font-size: 13px;
+}
+
+#categoryForm {
+    max-width: 600px;
+}
+
+#categoryForm label {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 9px;
+}
+
+#categoryName {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #e0e3eb;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+#categoryName:focus {
+    border-color: #ff784f;
+    box-shadow: 0 0 0 3px #ff784f18;
+}
+
+#categoryForm button {
+    background: #ff784f;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#categoryForm button:hover {
+    background: #ed633c;
+}
+
+#categoryForm button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message {
+    display: none;
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.message.success {
+    display: block;
+    background: #e9f8ef;
+    color: #168346;
+}
+
+.message.error {
+    display: block;
+    background: #fff0ef;
+    color: #d53d35;
+}
+
+.info-card {
+    display: flex;
+    gap: 14px;
+    margin-top: 22px;
+    background: #fffaf1;
+    border: 1px solid #f6e9cf;
+    box-shadow: none;
+}
+
+.info-card > span {
+    font-size: 22px;
+}
+
+.info-card h3 {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.info-card p {
+    color: #777b87;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 750px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .logout-btn {
+        margin-top: 20px;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .welcome-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 450px) {
+    .category-icon {
+        font-size: 35px;
+        padding: 10px;
+    }
+
+    .welcome-card h2 {
+        font-size: 20px;
+    }
+
+    .content-card {
+        padding: 20px;
+    }
+}

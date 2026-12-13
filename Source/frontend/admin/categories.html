@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories | FoodieHub Admin</title>
+    <link rel="stylesheet" href="../css/admin-categories.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">Foodie<span>Hub</span></div>
+        <p class="sidebar-label">ADMIN PANEL</p>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="users.html">Users</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="foods.html">Food Management</a>
+            <a href="categories.html" class="active">Categories</a>
+            <a href="orders.html">Orders</a>
+        </nav>
+
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Category Management</h1>
+                <p>Create food categories for FoodieHub.</p>
+            </div>
+            <div class="admin-badge">Administrator</div>
+        </header>
+
+        <section class="welcome-card">
+            <div>
+                <span class="eyebrow">FOODIEHUB ADMIN</span>
+                <h2>Manage Food Categories</h2>
+                <p>Add a new category using the form below.</p>
+            </div>
+            <div class="category-icon">🍽️</div>
+        </section>
+
+        <section class="content-card">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Add New Category</h2>
+                    <p>Enter a category name to create it.</p>
+                </div>
+            </div>
+
+            <div id="message" class="message"></div>
+
+            <form id="categoryForm">
+
+                <label for="categoryName">Category Name</label>
+
+                <input
+                    type="text"
+                    id="categoryName"
+                    placeholder="Example: Pizza, Burger, Biryani"
+                    maxlength="100"
+                    required
+                >
+
+                <button type="submit" id="submitBtn">
+                    <span id="btnText">Create Category</span>
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="info-card">
+            <span>ℹ️</span>
+            <div>
+                <h3>Important Information</h3>
+                <p>
+                    This page currently supports category creation.
+                    Category listing, editing and deletion require additional
+                    backend API endpoints.
+                </p>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/admin-categories.js"></script>
+
+</body>
+</html>
