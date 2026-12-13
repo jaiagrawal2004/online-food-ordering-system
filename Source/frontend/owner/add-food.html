@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Food | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/add-food.css">
+</head>
+
+<body>
+
+<div class="owner-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">🍔</span>
+            <span>FoodieHub</span>
+        </div>
+
+        <p class="sidebar-label">RESTAURANT OWNER</p>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">📊 Dashboard</a>
+            <a href="restaurant.html">🏪 My Restaurant</a>
+            <a href="food-menu.html" class="active">🍽️ Food Menu</a>
+            <a href="categories.html">📂 Categories</a>
+            <a href="orders.html">📦 Orders</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="food-menu.html">← Back to Food Menu</a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Add New Food</h1>
+                <p>Add a delicious item to your restaurant menu.</p>
+            </div>
+
+            <a href="food-menu.html" class="back-btn">← Back</a>
+        </header>
+
+        <div id="message" class="message" hidden></div>
+
+        <section class="form-section">
+
+            <div class="form-heading">
+                <div>
+                    <h2>Food Information</h2>
+                    <p>Enter the details of the food item below.</p>
+                </div>
+
+                <span class="required-note">* Required fields</span>
+            </div>
+
+            <form id="addFoodForm">
+
+                <!-- BASIC DETAILS -->
+                <div class="form-card">
+
+                    <h3>🍽️ Basic Details</h3>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="foodName">Food Name *</label>
+                            <input
+                                type="text"
+                                id="foodName"
+                                name="name"
+                                placeholder="e.g. Paneer Butter Masala"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="foodPrice">Price (₹) *</label>
+                            <input
+                                type="number"
+                                id="foodPrice"
+                                name="price"
+                                placeholder="e.g. 250"
+                                min="1"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="foodDescription">Description *</label>
+                            <textarea
+                                id="foodDescription"
+                                name="description"
+                                rows="4"
+                                maxlength="500"
+                                placeholder="Describe your food item..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="categoryId">Category ID *</label>
+                            <input
+                                type="number"
+                                id="categoryId"
+                                name="categoryId"
+                                min="1"
+                                placeholder="Enter category ID"
+                                required
+                            >
+                            <small>Enter the ID of an existing restaurant category.</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- FOOD IMAGE -->
+                <div class="form-card">
+
+                    <h3>🖼️ Food Image</h3>
+
+                    <div class="form-group">
+                        <label for="foodImage">Image URL</label>
+                        <input
+                            type="url"
+                            id="foodImage"
+                            name="image"
+                            placeholder="https://example.com/food-image.jpg"
+                        >
+                        <small>Paste a publicly accessible image URL.</small>
+                    </div>
+
+                    <div class="image-preview" id="imagePreview">
+                        <span>🍽️</span>
+                        <p>Image preview will appear here</p>
+                    </div>
+
+                </div>
+
+                <!-- FOOD TYPE -->
+                <div class="form-card">
+
+                    <h3>🥗 Food Preferences</h3>
+
+                    <div class="option-grid">
+
+                        <label class="option-card">
+                            <input
+                                type="checkbox"
+                                id="vegetarian"
+                                name="vegetarian"
+                            >
+
+                            <span class="option-icon">🟢</span>
+
+                            <span>
+                                <strong>Vegetarian</strong>
+                                <small>This is a vegetarian food item.</small>
+                            </span>
+                        </label>
+
+                        <label class="option-card">
+                            <input
+                                type="checkbox"
+                                id="seasonal"
+                                name="seasonal"
+                            >
+
+                            <span class="option-icon">🌿</span>
+
+                            <span>
+                                <strong>Seasonal</strong>
+                                <small>This food is available seasonally.</small>
+                            </span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <!-- INGREDIENTS -->
+                <div class="form-card">
+
+                    <h3>🧂 Ingredients</h3>
+
+                    <div class="form-group">
+                        <label for="ingredients">Food Ingredients</label>
+
+                        <textarea
+                            id="ingredients"
+                            name="ingredients"
+                            rows="3"
+                            placeholder="Enter ingredients separated by commas&#10;e.g. Paneer, Butter, Tomato, Cream"
+                        ></textarea>
+
+                        <small>Separate each ingredient with a comma.</small>
+                    </div>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="form-actions">
+
+                    <a href="food-menu.html" class="cancel-btn">
+                        Cancel
+                    </a>
+
+                    <button type="reset" class="reset-btn">
+                        Reset Form
+                    </button>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span id="submitText">＋ Add Food</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/add-food.js"></script>
+
+</body>
+</html>

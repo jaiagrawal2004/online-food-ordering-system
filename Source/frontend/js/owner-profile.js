@@ -6,30 +6,47 @@
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+
     const token = sessionStorage.getItem("token");
     const role = sessionStorage.getItem("role");
 
+    // CHECK LOGIN
     if (!token) {
+        alert("Please login first.");
         window.location.href = "../login.html";
         return;
     }
 
+    // CHECK OWNER ROLE
     if (role && role !== "ROLE_RESTAURANT_OWNER") {
         alert("Access denied. Restaurant owner account required.");
         window.location.href = "../login.html";
         return;
     }
 
+    // LOAD PROFILE
     loadOwnerProfile();
 
+    // REFRESH BUTTON
     document.getElementById("refreshBtn")
         ?.addEventListener("click", loadOwnerProfile);
 
+    // LOGOUT BUTTONS
     document.getElementById("logoutBtn")
         ?.addEventListener("click", logout);
+
+    document.getElementById("logoutBtnBottom")
+        ?.addEventListener("click", logout);
+
 });
 
+
+// ==========================================
+// LOAD OWNER PROFILE
+// ==========================================
+
 async function loadOwnerProfile() {
+
     const refreshBtn = document.getElementById("refreshBtn");
 
     if (refreshBtn) {
@@ -38,78 +55,77 @@ async function loadOwnerProfile() {
     }
 
     try {
+
+        showMessage("Loading profile...", "success");
+
         const user = await ApiService.get("/api/users/profile");
 
         displayOwnerProfile(user);
 
+        showMessage("Profile loaded successfully.", "success");
+
     } catch (error) {
+
         console.error("Owner profile error:", error);
-        showMessage(error.message || "Unable to load profile.", "error");
+
+        showMessage(
+            error.message || "Unable to load owner profile.",
+            "error"
+        );
 
     } finally {
+
         if (refreshBtn) {
             refreshBtn.disabled = false;
             refreshBtn.textContent = "↻ Refresh";
         }
+
     }
 }
 
+
+// ==========================================
+// DISPLAY OWNER PROFILE
+// ==========================================
+
 function displayOwnerProfile(user) {
-    if (!user) return;
 
-    setText("profileName", user.fullName);
-    setText("profileEmail", user.email);
-    setText("profileRole", formatRole(user.role));
-    setText("profileStatus", user.status || "ACTIVE");
-    setText("profileId", user.id);
-
-    const initial = (user.fullName || "O").trim().charAt(0).toUpperCase();
-
-    setText("profileAvatar", initial);
-    setText("profileInitial", initial);
-
-    displayAddresses(user.addresses || []);
-}
-
-function displayAddresses(addresses) {
-    const container = document.getElementById("addressContainer");
-
-    if (!container) return;
-
-    container.replaceChildren();
-
-    if (!Array.isArray(addresses) || addresses.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "empty-address";
-        empty.textContent = "No saved addresses found.";
-        container.appendChild(empty);
+    if (!user) {
+        showMessage("Profile data not found.", "error");
         return;
     }
 
-    addresses.forEach((address, index) => {
-        const card = document.createElement("div");
-        card.className = "address-card";
+    const name = user.fullName || "Owner";
+    const email = user.email || "Not available";
+    const role = formatRole(user.role);
+    const status = user.status || "ACTIVE";
 
-        const heading = document.createElement("h4");
-        heading.textContent = address.fullName || `Address ${index + 1}`;
+    setText("profileName", name);
+    setText("profileEmail", email);
 
-        const street = document.createElement("p");
-        street.textContent = address.streetAddress || "";
+    setText("fullName", name);
+    setText("emailAddress", email);
+    setText("accountRole", role);
+    setText("statusText", status);
+    setText("userId", user.id);
 
-        const location = document.createElement("p");
-        location.textContent = [
-            address.city,
-            address.state,
-            address.postalCode,
-            address.country
-        ].filter(Boolean).join(", ");
+    setText("accountStatus", status.toUpperCase());
 
-        card.append(heading, street, location);
-        container.appendChild(card);
-    });
+    // AVATAR INITIAL
+    const initial = name.trim().charAt(0).toUpperCase();
+
+    setText("profileAvatar", initial);
+    setText("ownerAvatar", initial);
+
 }
 
+
+// ==========================================
+// SET TEXT SAFELY
+// ==========================================
+
 function setText(id, value) {
+
     const element = document.getElementById(id);
 
     if (element) {
@@ -118,33 +134,64 @@ function setText(id, value) {
                 ? value
                 : "Not available";
     }
+
 }
 
+
+// ==========================================
+// FORMAT ROLE
+// ==========================================
+
 function formatRole(role) {
+
     if (!role) return "Not available";
 
-    return role
+    return String(role)
         .replace("ROLE_", "")
         .replaceAll("_", " ")
         .toLowerCase()
         .replace(/\b\w/g, letter => letter.toUpperCase());
+
 }
 
-function showMessage(message, type) {
-    const box = document.getElementById("profileMessage");
+
+// ==========================================
+// SHOW MESSAGE
+// ==========================================
+
+function showMessage(message, type = "success") {
+
+    const box = document.getElementById("alertMessage");
 
     if (!box) {
-        alert(message);
+        console.log(message);
         return;
     }
 
     box.textContent = message;
-    box.className = "profile-message " + type;
+    box.className = "alert-message " + type;
+    box.style.display = "block";
+
+    if (type === "success" && message !== "Loading profile...") {
+
+        setTimeout(() => {
+            box.style.display = "none";
+        }, 3000);
+
+    }
+
 }
 
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
 function logout() {
+
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("role");
 
     window.location.href = "../login.html";
+
 }

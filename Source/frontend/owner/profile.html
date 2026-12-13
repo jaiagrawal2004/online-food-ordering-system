@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | FoodieHub Owner</title>
+    <link rel="stylesheet" href="../css/owner-profile.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="logo">🍴 FoodieHub</div>
+        <p class="sidebar-label">OWNER PANEL</p>
+
+        <nav>
+            <a href="owner.html">Dashboard</a>
+            <a href="restaurant.html">My Restaurant</a>
+            <a href="menu.html">Menu Management</a>
+            <a href="orders.html">Orders</a>
+            <a href="earnings.html">Earnings</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="profile.html" class="active">My Profile</a>
+        </nav>
+
+        <button id="logoutBtn" class="logout-btn">↪ Logout</button>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>My Profile</h1>
+                <p>Manage your account information.</p>
+            </div>
+            <div class="owner-avatar" id="ownerAvatar">O</div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow">ACCOUNT SETTINGS</span>
+                    <h2>Owner Profile</h2>
+                    <p>View your personal account details.</p>
+                </div>
+
+                <button id="refreshBtn" class="refresh-btn">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div id="alertMessage" class="alert-message"></div>
+
+            <section class="profile-banner">
+                <div class="profile-avatar" id="profileAvatar">O</div>
+
+                <div class="profile-banner-info">
+                    <h2 id="profileName">Loading...</h2>
+                    <p id="profileEmail">Loading email...</p>
+                    <span class="role-badge">Restaurant Owner</span>
+                </div>
+
+                <div class="account-status">
+                    <span class="status-dot"></span>
+                    <span id="accountStatus">ACTIVE</span>
+                </div>
+            </section>
+
+            <section class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Personal Information</h3>
+                        <p>Your registered account details.</p>
+                    </div>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="info-item">
+                        <label>Full Name</label>
+                        <p id="fullName">Loading...</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Email Address</label>
+                        <p id="emailAddress">Loading...</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Account Role</label>
+                        <p id="accountRole">Restaurant Owner</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Account Status</label>
+                        <p id="statusText">Loading...</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>User ID</label>
+                        <p id="userId">Loading...</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>Platform</label>
+                        <p>FoodieHub</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-card security-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Account Security</h3>
+                        <p>Keep your account secure.</p>
+                    </div>
+                </div>
+
+                <div class="security-info">
+                    <div>
+                        <h4>Password Protection</h4>
+                        <p>Your password is securely managed by FoodieHub authentication.</p>
+                    </div>
+                    <span class="security-badge">Protected</span>
+                </div>
+
+                <div class="security-info">
+                    <div>
+                        <h4>Login Session</h4>
+                        <p>Your current login session is active.</p>
+                    </div>
+                    <span class="security-badge">Active</span>
+                </div>
+            </section>
+
+            <section class="content-card logout-card">
+                <div>
+                    <h3>Logout from Account</h3>
+                    <p>End your current FoodieHub owner session.</p>
+                </div>
+                <button id="logoutBtnBottom" class="danger-btn">Logout</button>
+            </section>
+
+        </section>
+
+        <footer>© 2026 FoodieHub. All rights reserved.</footer>
+
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/owner-profile.js"></script>
+</body>
+</html>

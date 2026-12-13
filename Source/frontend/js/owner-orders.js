@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // HTML ELEMENTS - MATCHED WITH orders.html
+    // HTML ELEMENTS
     // ==========================================
 
     const orderContainer = document.getElementById("orderContainer");
@@ -43,15 +43,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const loading = document.getElementById("loading");
     const emptyState = document.getElementById("emptyState");
 
-    if (!orderContainer || !refreshBtn) {
+    if (!orderContainer || !refreshBtn || !loading || !emptyState) {
         console.error("Required HTML elements not found.");
         return;
     }
 
     let allOrders = [];
+    let loadingOrders = false;
 
     // ==========================================
-    // HELPER FUNCTIONS
+    // HELPERS
     // ==========================================
 
     function escapeHTML(value) {
@@ -65,20 +66,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getStatus(order) {
-        return String(order.orderStatus || "PLACED").toUpperCase();
-    }
-
-    function getAmount(order) {
-        return Number(
-            order.totalAmount ??
-            order.totalPrice ??
-            order.payment?.totalAmount ??
-            0
-        );
+        return String(order?.orderStatus || "PLACED").toUpperCase();
     }
 
     function formatMoney(amount) {
-        return "₹" + Number(amount || 0).toFixed(2);
+        return "₹" + Number(amount || 0).toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
     }
 
     function formatDate(value) {
@@ -90,36 +85,36 @@ document.addEventListener("DOMContentLoaded", () => {
             return "Date unavailable";
         }
 
-        return date.toLocaleString("en-IN");
+        return date.toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
     }
 
     function getCustomerName(customer) {
-        return (
-            customer?.fullName ||
+        return customer?.fullName ||
             customer?.name ||
             customer?.email ||
-            "Customer"
+            "Customer";
+    }
+
+    function getAmount(order) {
+        return Number(
+            order?.totalAmount ??
+            order?.totalPrice ??
+            0
         );
     }
 
-    function getAddress(order) {
-        const address = order.deliveryAddress || {};
-
-        return [
-            address.streetAddress,
-            address.city,
-            address.state,
-            address.postalCode,
-            address.country
-        ].filter(Boolean).join(", ") || "Address unavailable";
-    }
-
     function getTotalItems(order) {
-        if (order.totalItem != null) {
+        if (order?.totalItem != null) {
             return Number(order.totalItem);
         }
 
-        return (order.items || []).reduce(
+        return (order?.items || []).reduce(
             (total, item) => total + Number(item.quantity || 0),
             0
         );
@@ -141,9 +136,32 @@ document.addEventListener("DOMContentLoaded", () => {
         message.className = `message ${type}`;
         message.hidden = false;
 
-        setTimeout(() => {
+        clearTimeout(showMessage.timer);
+
+        showMessage.timer = setTimeout(() => {
             message.hidden = true;
         }, 4000);
+    }
+
+    function getAddress(order) {
+        const address = order?.deliveryAddress;
+
+        if (!address) return "Address unavailable";
+
+        if (typeof address === "string") {
+            return address;
+        }
+
+        return [
+            address.streetAddress,
+            address.address,
+            address.locality,
+            address.city,
+            address.state,
+            address.postalCode,
+            address.zipCode,
+            address.country
+        ].filter(Boolean).join(", ") || "Address unavailable";
     }
 
     // ==========================================
@@ -176,50 +194,298 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // LOAD ORDERS
+    // STATUS CSS CLASS
     // ==========================================
 
-    async function loadOrders() {
+    function getStatusClass(status) {
 
-        loading.hidden = false;
-        emptyState.hidden = true;
-        orderContainer.innerHTML = "";
+        const classes = {
+            PLACED: "status-pending",
+            PENDING: "status-pending",
+            CONFIRMED: "status-confirmed",
+            PREPARING: "status-preparing",
+            READY_FOR_PICKUP: "status-ready",
+            COMPLETED: "status-completed",
+            REJECTED: "status-rejected",
+            CANCELLED: "status-rejected"
+        };
 
-        refreshBtn.disabled = true;
-        refreshBtn.textContent = "Loading...";
+        return classes[status] || "status-pending";
+    }
 
-        try {
+    // ==========================================
+    // ORDER ACTION BUTTONS
+    // ==========================================
 
-            const response = await ApiService.get("/api/owner/orders");
+    function getActionButtons(orderId, status) {
 
-            allOrders = getOrdersArray(response);
+        const safeId = escapeHTML(orderId);
 
-            updateStatistics();
-            applyFilters();
+        if (["PLACED", "PENDING"].includes(status)) {
+            return `
+                <div class="owner-order-actions">
 
-        } catch (error) {
-
-            console.error("Owner orders error:", error);
-
-            allOrders = [];
-            updateStatistics();
-
-            orderContainer.innerHTML = `
-                <div class="empty-orders">
-                    <h3>Unable to load orders</h3>
-                    <p>${escapeHTML(error.message || "Please try again.")}</p>
-                    <button type="button" id="retryOrdersBtn">
-                        Try Again
+                    <button type="button"
+                        class="status-btn confirm-btn"
+                        data-order-id="${safeId}"
+                        data-status="CONFIRMED">
+                        Accept Order
                     </button>
+
+                    <button type="button"
+                        class="status-btn reject-btn"
+                        data-order-id="${safeId}"
+                        data-status="REJECTED">
+                        Reject Order
+                    </button>
+
+                </div>
+            `;
+        }
+
+        if (status === "CONFIRMED") {
+            return `
+                <div class="owner-order-actions">
+
+                    <button type="button"
+                        class="status-btn prepare-btn"
+                        data-order-id="${safeId}"
+                        data-status="PREPARING">
+                        Start Preparing
+                    </button>
+
+                    <button type="button"
+                        class="status-btn reject-btn"
+                        data-order-id="${safeId}"
+                        data-status="REJECTED">
+                        Reject Order
+                    </button>
+
+                </div>
+            `;
+        }
+
+        if (status === "PREPARING") {
+            return `
+                <div class="owner-order-actions">
+
+                    <button type="button"
+                        class="status-btn ready-btn"
+                        data-order-id="${safeId}"
+                        data-status="READY_FOR_PICKUP">
+                        Ready for Pickup
+                    </button>
+
+                </div>
+            `;
+        }
+
+        if (status === "READY_FOR_PICKUP") {
+            return `
+                <div class="owner-order-actions">
+
+                    <button type="button"
+                        class="status-btn complete-btn"
+                        data-order-id="${safeId}"
+                        data-status="COMPLETED">
+                        Complete Order
+                    </button>
+
+                </div>
+            `;
+        }
+
+        return "";
+    }
+
+    // ==========================================
+    // ORDER ITEMS
+    // ==========================================
+
+    function renderItems(items) {
+
+        if (!Array.isArray(items) || items.length === 0) {
+            return "<p>Order items unavailable.</p>";
+        }
+
+        return items.map(item => {
+
+            const foodName =
+                item.food?.name ||
+                item.food?.foodName ||
+                item.foodName ||
+                "Food Item";
+
+            const quantity = Number(item.quantity || 0);
+
+            const itemPrice = Number(item.totalPrice || 0);
+
+            const ingredients = Array.isArray(item.ingredients)
+                ? item.ingredients
+                : [];
+
+            return `
+                <div class="owner-order-item">
+
+                    <div>
+                        <strong>${escapeHTML(foodName)}</strong>
+
+                        <p>Quantity: ${quantity}</p>
+
+                        ${
+                            ingredients.length
+                                ? `<small>Ingredients: ${escapeHTML(ingredients.join(", "))}</small>`
+                                : ""
+                        }
+                    </div>
+
+                    <strong>${formatMoney(itemPrice)}</strong>
+
                 </div>
             `;
 
-        } finally {
+        }).join("");
+    }
 
-            loading.hidden = true;
-            refreshBtn.disabled = false;
-            refreshBtn.textContent = "↻ Refresh Orders";
+    // ==========================================
+    // PAYMENT DETAILS
+    // ==========================================
+
+    function renderPayment(payment) {
+
+        if (!payment) {
+            return `
+                <p>Payment details unavailable.</p>
+            `;
         }
+
+        const method =
+            payment.paymentMethod ||
+            payment.method ||
+            "N/A";
+
+        const status =
+            payment.paymentStatus ||
+            payment.status ||
+            "N/A";
+
+        return `
+            <p>
+                Payment Method:
+                <strong>${escapeHTML(method)}</strong>
+            </p>
+
+            <p>
+                Payment Status:
+                <strong>${escapeHTML(status)}</strong>
+            </p>
+        `;
+    }
+
+    // ==========================================
+    // RENDER SINGLE ORDER
+    // ==========================================
+
+    function renderOrder(order) {
+
+        const customer = order.customer || {};
+        const status = getStatus(order);
+
+        const card = document.createElement("div");
+
+        card.className = "owner-order-card";
+        card.dataset.orderId = order.id;
+
+        card.innerHTML = `
+
+            <div class="owner-order-header">
+
+                <div>
+                    <h3>Order #${escapeHTML(order.id)}</h3>
+                    <small>${escapeHTML(formatDate(order.createdAt))}</small>
+                </div>
+
+                <span class="order-status ${getStatusClass(status)}">
+                    ${escapeHTML(status.replaceAll("_", " "))}
+                </span>
+
+            </div>
+
+            <div class="owner-customer-details">
+
+                <h4>Customer Details</h4>
+
+                <p>
+                    <strong>Name:</strong>
+                    ${escapeHTML(getCustomerName(customer))}
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    ${escapeHTML(customer.email || "Not available")}
+                </p>
+
+            </div>
+
+            <div class="owner-order-items">
+
+                <h4>Ordered Items (${getTotalItems(order)})</h4>
+
+                ${renderItems(order.items)}
+
+            </div>
+
+            <div class="owner-payment-details">
+
+                <h4>Payment Details</h4>
+
+                ${renderPayment(order.payment)}
+
+                <p>
+                    Total Items:
+                    <strong>${getTotalItems(order)}</strong>
+                </p>
+
+            </div>
+
+            <div class="owner-delivery-address">
+
+                <h4>📍 Delivery Address</h4>
+
+                <p>${escapeHTML(getAddress(order))}</p>
+
+            </div>
+
+            <div class="owner-order-footer">
+
+                <h3>Total: ${formatMoney(getAmount(order))}</h3>
+
+                ${getActionButtons(order.id, status)}
+
+            </div>
+        `;
+
+        return card;
+    }
+
+    // ==========================================
+    // RENDER ALL ORDERS
+    // ==========================================
+
+    function renderOrders(orders) {
+
+        orderContainer.innerHTML = "";
+
+        if (!orders.length) {
+            emptyState.hidden = false;
+            return;
+        }
+
+        emptyState.hidden = true;
+
+        orders.forEach(order => {
+            orderContainer.appendChild(renderOrder(order));
+        });
     }
 
     // ==========================================
@@ -247,7 +513,6 @@ document.addEventListener("DOMContentLoaded", () => {
             ).toLowerCase();
 
             const matchesSearch =
-                !searchText ||
                 orderId.includes(searchText) ||
                 customerName.includes(searchText) ||
                 customerEmail.includes(searchText);
@@ -263,251 +528,58 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // RENDER ORDERS
+    // LOAD ORDERS
     // ==========================================
 
-    function renderOrders(orders) {
+    async function loadOrders() {
+
+        if (loadingOrders) return;
+
+        loadingOrders = true;
+
+        loading.hidden = false;
+        emptyState.hidden = true;
 
         orderContainer.innerHTML = "";
 
-        if (!orders.length) {
-            emptyState.hidden = false;
-            return;
-        }
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "Loading...";
 
-        emptyState.hidden = true;
+        try {
 
-        orders.forEach(order => {
+            const response = await ApiService.get("/api/owner/orders");
 
-            const items = Array.isArray(order.items)
-                ? order.items
-                : [];
+            allOrders = getOrdersArray(response);
 
-            const customer = order.customer || {};
-            const payment = order.payment || {};
-            const address = order.deliveryAddress || {};
+            updateStatistics();
+            applyFilters();
 
-            const status = getStatus(order);
+        } catch (error) {
 
-            const itemHTML = items.map(item => {
+            console.error("Owner orders error:", error);
 
-                const foodName =
-                    item.food?.name ||
-                    item.foodName ||
-                    "Food Item";
+            allOrders = [];
+            updateStatistics();
 
-                const quantity = Number(item.quantity || 0);
+            orderContainer.innerHTML = `
+                <div class="empty-orders">
+                    <h3>Unable to load orders</h3>
+                    <p>${escapeHTML(error.message || "Please try again.")}</p>
 
-                const itemPrice = Number(
-                    item.totalPrice ??
-                    (Number(item.price || 0) * quantity)
-                );
-
-                return `
-                    <div class="owner-order-item">
-                        <span>
-                            ${escapeHTML(foodName)} × ${quantity}
-                        </span>
-                        <strong>${formatMoney(itemPrice)}</strong>
-                    </div>
-                `;
-
-            }).join("");
-
-            const card = document.createElement("div");
-
-            card.className = "owner-order-card";
-            card.dataset.orderId = order.id;
-
-            card.innerHTML = `
-
-                <div class="owner-order-header">
-
-                    <div>
-                        <h3>Order #${escapeHTML(order.id)}</h3>
-                        <small>${escapeHTML(formatDate(order.createdAt))}</small>
-                    </div>
-
-                    <span class="order-status ${getStatusClass(status)}">
-                        ${escapeHTML(status.replaceAll("_", " "))}
-                    </span>
-
-                </div>
-
-                <div class="owner-customer-details">
-                    <h4>Customer Details</h4>
-
-                    <p>
-                        <strong>Name:</strong>
-                        ${escapeHTML(getCustomerName(customer))}
-                    </p>
-
-                    <p>
-                        <strong>Email:</strong>
-                        ${escapeHTML(customer.email || "Not available")}
-                    </p>
-                </div>
-
-                <div class="owner-order-items">
-                    <h4>Ordered Items</h4>
-                    ${itemHTML || "<p>Order items unavailable</p>"}
-                </div>
-
-                <div class="owner-payment-details">
-
-                    <p>
-                        Payment Method:
-                        <strong>
-                            ${escapeHTML(payment.paymentMethod || "N/A")}
-                        </strong>
-                    </p>
-
-                    <p>
-                        Payment Status:
-                        <strong>
-                            ${escapeHTML(payment.paymentStatus || "N/A")}
-                        </strong>
-                    </p>
-
-                    <p>
-                        Total Items:
-                        <strong>${getTotalItems(order)}</strong>
-                    </p>
-
-                </div>
-
-                <div class="owner-delivery-address">
-                    <h4>📍 Delivery Address</h4>
-
-                    <p>
-                        <strong>
-                            ${escapeHTML(address.fullName || "")}
-                        </strong>
-                    </p>
-
-                    <p>${escapeHTML(getAddress(order))}</p>
-                </div>
-
-                <div class="owner-order-footer">
-
-                    <h3>Total: ${formatMoney(getAmount(order))}</h3>
-
-                    ${getActionButtons(order.id, status)}
-
+                    <button type="button" id="retryOrdersBtn">
+                        Try Again
+                    </button>
                 </div>
             `;
 
-            orderContainer.appendChild(card);
-        });
-    }
+        } finally {
 
-    // ==========================================
-    // ORDER ACTION BUTTONS
-    // ==========================================
+            loadingOrders = false;
 
-    function getActionButtons(orderId, status) {
-
-        const safeId = escapeHTML(orderId);
-
-        if (["PLACED", "PENDING"].includes(status)) {
-
-            return `
-                <div class="owner-order-actions">
-
-                    <button type="button"
-                        class="status-btn confirm-btn"
-                        data-order-id="${safeId}"
-                        data-status="CONFIRMED">
-                        Accept Order
-                    </button>
-
-                    <button type="button"
-                        class="status-btn reject-btn"
-                        data-order-id="${safeId}"
-                        data-status="REJECTED">
-                        Reject Order
-                    </button>
-
-                </div>
-            `;
+            loading.hidden = true;
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = "↻ Refresh Orders";
         }
-
-        if (status === "CONFIRMED") {
-
-            return `
-                <div class="owner-order-actions">
-
-                    <button type="button"
-                        class="status-btn prepare-btn"
-                        data-order-id="${safeId}"
-                        data-status="PREPARING">
-                        Start Preparing
-                    </button>
-
-                    <button type="button"
-                        class="status-btn reject-btn"
-                        data-order-id="${safeId}"
-                        data-status="REJECTED">
-                        Reject Order
-                    </button>
-
-                </div>
-            `;
-        }
-
-        if (status === "PREPARING") {
-
-            return `
-                <div class="owner-order-actions">
-
-                    <button type="button"
-                        class="status-btn ready-btn"
-                        data-order-id="${safeId}"
-                        data-status="READY_FOR_PICKUP">
-                        Ready for Pickup
-                    </button>
-
-                </div>
-            `;
-        }
-
-        if (status === "READY_FOR_PICKUP") {
-
-            return `
-                <div class="owner-order-actions">
-
-                    <button type="button"
-                        class="status-btn complete-btn"
-                        data-order-id="${safeId}"
-                        data-status="COMPLETED">
-                        Complete Order
-                    </button>
-
-                </div>
-            `;
-        }
-
-        return "";
-    }
-
-    // ==========================================
-    // STATUS CSS CLASSES
-    // ==========================================
-
-    function getStatusClass(status) {
-
-        const classes = {
-            PLACED: "status-pending",
-            PENDING: "status-pending",
-            CONFIRMED: "status-confirmed",
-            PREPARING: "status-preparing",
-            READY_FOR_PICKUP: "status-ready",
-            COMPLETED: "status-completed",
-            REJECTED: "status-rejected",
-            CANCELLED: "status-rejected"
-        };
-
-        return classes[status] || "status-pending";
     }
 
     // ==========================================
@@ -526,7 +598,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const action = actionNames[status] || "update";
 
-        if (!confirm(`Are you sure you want to ${action} this order?`)) {
+        if (!window.confirm(`Are you sure you want to ${action} Order #${orderId}?`)) {
             return;
         }
 
@@ -542,6 +614,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const endpoint =
                 `/api/owner/orders/${encodeURIComponent(orderId)}/status?status=${encodeURIComponent(status)}`;
 
+            // Backend accepts status as a query parameter.
+            // ApiService.put sends an empty body.
             await ApiService.put(endpoint, {});
 
             showMessage("Order status updated successfully!", "success");
@@ -552,7 +626,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             console.error("Order status error:", error);
 
-            alert(error.message || "Unable to update order status.");
+            showMessage(
+                error.message || "Unable to update order status.",
+                "error"
+            );
 
             if (cardButtons) {
                 cardButtons.forEach(btn => btn.disabled = false);
@@ -573,7 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const button = event.target.closest("[data-order-id]");
+        const button = event.target.closest("[data-order-id][data-status]");
 
         if (!button || button.disabled) return;
 
@@ -586,13 +663,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     refreshBtn.addEventListener("click", loadOrders);
 
-    if (searchInput) {
-        searchInput.addEventListener("input", applyFilters);
-    }
+    searchInput?.addEventListener("input", applyFilters);
 
-    if (statusFilter) {
-        statusFilter.addEventListener("change", applyFilters);
-    }
+    statusFilter?.addEventListener("change", applyFilters);
 
     // ==========================================
     // INITIAL LOAD
