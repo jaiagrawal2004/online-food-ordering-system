@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingredients Management | FoodieHub</title>
+    <link rel="stylesheet" href="../css/ingredients.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">🍔</span>
+            <span>Foodie<span>Hub</span></span>
+        </div>
+
+        <div class="sidebar-label">RESTAURANT PANEL</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">▦ Dashboard</a>
+            <a href="restaurant.html">🏪 My Restaurant</a>
+            <a href="foods.html">🍽 Food Menu</a>
+            <a href="categories.html">📂 Categories</a>
+            <a href="ingredients.html" class="active">🥬 Ingredients</a>
+            <a href="orders.html">📦 Orders</a>
+            <a href="profile.html">👤 My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-note">
+                <span>💡</span>
+                <p>Manage your restaurant ingredients and stock easily.</p>
+            </div>
+            <button id="logoutBtn" class="logout-btn">↪ Logout</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Ingredients Management</h1>
+                <p>Manage your restaurant ingredients and stock.</p>
+            </div>
+            <div class="owner-badge">
+                <span>👨‍🍳</span>
+                <div>
+                    <strong>Restaurant Owner</strong>
+                    <small>FoodieHub Partner</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            <div id="message" class="message"></div>
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">🥬</div>
+                    <div>
+                        <p>Total Ingredients</p>
+                        <h2 id="totalIngredients">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div>
+                        <p>In Stock</p>
+                        <h2 id="inStockCount">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">⚠️</div>
+                    <div>
+                        <p>Out of Stock</p>
+                        <h2 id="outStockCount">0</h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">📂</div>
+                    <div>
+                        <p>Categories</p>
+                        <h2 id="totalCategories">0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORMS -->
+            <div class="forms-grid">
+
+                <!-- CATEGORY FORM -->
+                <div class="content-card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Create Ingredient Category</h2>
+                            <p>Organize ingredients into categories.</p>
+                        </div>
+                        <span class="heading-icon">📂</span>
+                    </div>
+
+                    <form id="categoryForm">
+                        <label for="categoryName">Category Name</label>
+                        <input
+                            type="text"
+                            id="categoryName"
+                            placeholder="Example: Vegetables"
+                            required
+                        >
+
+                        <button type="submit" id="categoryBtn" class="primary-btn">
+                            <span id="categoryBtnText">+ Create Category</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- INGREDIENT FORM -->
+                <div class="content-card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Add New Ingredient</h2>
+                            <p>Add an ingredient to your restaurant.</p>
+                        </div>
+                        <span class="heading-icon">🥗</span>
+                    </div>
+
+                    <form id="ingredientForm">
+                        <label for="ingredientName">Ingredient Name</label>
+                        <input
+                            type="text"
+                            id="ingredientName"
+                            placeholder="Example: Tomato"
+                            required
+                        >
+
+                        <label for="ingredientCategory">Select Category</label>
+                        <select id="ingredientCategory" required>
+                            <option value="">Loading categories...</option>
+                        </select>
+
+                        <button type="submit" id="ingredientBtn" class="primary-btn">
+                            <span id="ingredientBtnText">+ Add Ingredient</span>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- INGREDIENT TABLE -->
+            <div class="content-card ingredients-card">
+
+                <div class="table-heading">
+                    <div>
+                        <h2>Your Ingredients</h2>
+                        <p>View and manage ingredient availability.</p>
+                    </div>
+
+                    <button id="refreshBtn" class="refresh-btn">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+                <div class="table-controls">
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search ingredients..."
+                    >
+
+                    <select id="filterStock">
+                        <option value="all">All Stock</option>
+                        <option value="in">In Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ingredient</th>
+                                <th>Category</th>
+                                <th>Stock Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ingredientsTable">
+                            <tr>
+                                <td colspan="5" class="empty-row">
+                                    Loading ingredients...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyMessage" class="empty-message" hidden>
+                    <span>🥬</span>
+                    <h3>No Ingredients Found</h3>
+                    <p>Add your first ingredient to get started.</p>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/ingredients.js"></script>
+
+</body>
+</html>
