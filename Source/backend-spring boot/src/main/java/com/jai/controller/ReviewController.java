@@ -1,3 +1,4 @@
+
 package com.jai.controller;
 
 import java.util.List;
@@ -25,32 +26,65 @@ import com.jai.service.UserService;
 @RestController
 @RequestMapping("/api")
 public class ReviewController {
-	@Autowired
-	private ReviewService reviewService;
-	@Autowired
-	private UserService userService;
-	
-	@PostMapping("/review")
-	public ResponseEntity<Review> createReview(@RequestBody ReviewRequest review,@RequestHeader("Authorization") String jwt) throws UserException{
-		User user =userService.findUserProfileByJwt(jwt);
-		Review submitedReview = reviewService.submitReview(review,user);
-		return ResponseEntity.ok(submitedReview);
-	}
 
-	  
+    @Autowired
+    private ReviewService reviewService;
 
-	    @DeleteMapping("/delete/{reviewId}")
-	    public ResponseEntity<String> deleteReview(@PathVariable Long reviewId) throws ReviewException {
-	        reviewService.deleteReview(reviewId);
-	        return new ResponseEntity<>("Review deleted successfully", HttpStatus.OK);
-	    }
+    @Autowired
+    private UserService userService;
 
-	    @GetMapping("/average-rating")
-	    public ResponseEntity<Double> calculateAverageRating(@RequestBody List<Review> reviews) {
-	        double averageRating = reviewService.calculateAverageRating(reviews);
-	        return new ResponseEntity<>(averageRating, HttpStatus.OK);
-	    }
-	}
+    // CUSTOMER: SUBMIT REVIEW
+    @PostMapping("/review")
+    public ResponseEntity<Review> createReview(
+            @RequestBody ReviewRequest review,
+            @RequestHeader("Authorization") String jwt
+    ) throws UserException {
 
+        User user = userService.findUserProfileByJwt(jwt);
 
+        Review submittedReview =
+                reviewService.submitReview(review, user);
 
+        return ResponseEntity.ok(submittedReview);
+    }
+
+    // OWNER: GET OWN RESTAURANT REVIEWS
+    @GetMapping("/owner/reviews")
+    public ResponseEntity<List<Review>> getRestaurantReviews(
+            @RequestHeader("Authorization") String jwt
+    ) throws UserException {
+
+        User owner = userService.findUserProfileByJwt(jwt);
+
+        List<Review> reviews =
+                reviewService.getRestaurantReviews(owner);
+
+        return ResponseEntity.ok(reviews);
+    }
+
+    // DELETE REVIEW
+    @DeleteMapping("/delete/{reviewId}")
+    public ResponseEntity<String> deleteReview(
+            @PathVariable Long reviewId
+    ) throws ReviewException {
+
+        reviewService.deleteReview(reviewId);
+
+        return new ResponseEntity<>(
+                "Review deleted successfully",
+                HttpStatus.OK
+        );
+    }
+
+    // CALCULATE AVERAGE RATING
+    @GetMapping("/average-rating")
+    public ResponseEntity<Double> calculateAverageRating(
+            @RequestBody List<Review> reviews
+    ) {
+
+        double averageRating =
+                reviewService.calculateAverageRating(reviews);
+
+        return ResponseEntity.ok(averageRating);
+    }
+}
