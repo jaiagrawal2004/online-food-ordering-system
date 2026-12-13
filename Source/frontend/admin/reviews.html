@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Admin Reviews</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/admin-reviews.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">🍔</span>
+            <span>Foodie<span>Hub</span></span>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="users.html" class="nav-link">
+                <span>👥</span> Users
+            </a>
+
+            <a href="restaurants.html" class="nav-link">
+                <span>🍽</span> Restaurants
+            </a>
+
+            <a href="food.html" class="nav-link">
+                <span>🍕</span> Food Items
+            </a>
+
+            <a href="categories.html" class="nav-link">
+                <span>▤</span> Categories
+            </a>
+
+            <a href="orders.html" class="nav-link">
+                <span>📦</span> Orders
+            </a>
+
+            <a href="reviews.html" class="nav-link active">
+                <span>⭐</span> Reviews
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="logout-btn" id="logoutBtn">
+                <span>↪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Reviews Management</h1>
+                <p>Manage and monitor customer feedback.</p>
+            </div>
+
+            <button class="refresh-btn" id="refreshBtn">
+                ↻ Refresh
+            </button>
+        </header>
+
+        <!-- STATS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>Total Reviews</p>
+                    <h2 id="totalReviews">0</h2>
+                </div>
+                <div class="stat-icon orange">⭐</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>Average Rating</p>
+                    <h2 id="averageRating">0.0</h2>
+                </div>
+                <div class="stat-icon yellow">★</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>5 Star Reviews</p>
+                    <h2 id="fiveStarReviews">0</h2>
+                </div>
+                <div class="stat-icon green">🏆</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-info">
+                    <p>Low Ratings</p>
+                    <h2 id="lowReviews">0</h2>
+                </div>
+                <div class="stat-icon red">⚠</div>
+            </div>
+
+        </section>
+
+        <!-- REVIEWS SECTION -->
+        <section class="content-card">
+
+            <div class="section-header">
+                <div>
+                    <h2>Customer Reviews</h2>
+                    <p>View, search and delete customer reviews.</p>
+                </div>
+
+                <span class="review-count" id="reviewCount">
+                    0 Reviews
+                </span>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="filter-bar">
+
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search customer, restaurant or review..."
+                    >
+                </div>
+
+                <select id="ratingFilter">
+                    <option value="all">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                </select>
+
+            </div>
+
+            <!-- MESSAGE -->
+            <div id="message" class="message" style="display:none;"></div>
+
+            <!-- LOADING -->
+            <div id="loading" class="loading">
+                Loading reviews...
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CUSTOMER</th>
+                            <th>RESTAURANT</th>
+                            <th>REVIEW</th>
+                            <th>RATING</th>
+                            <th>DATE</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="reviewsTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <div class="empty-icon">⭐</div>
+                <h3>No Reviews Found</h3>
+                <p>Customer reviews will appear here.</p>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script src="../js/admin-reviews.js"></script>
+
+</body>
+</html>
