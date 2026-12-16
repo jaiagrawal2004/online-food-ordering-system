@@ -184,7 +184,9 @@ const ApiService = {
             try {
                 return JSON.parse(responseText);
             } catch {
-                throw new Error("Invalid JSON response received from backend.");
+                throw new Error(
+                    "Invalid JSON response received from backend."
+                );
             }
         }
 
