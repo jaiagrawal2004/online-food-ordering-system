@@ -1,6 +1,6 @@
 package com.foodordering.service;
 
-import com.foodordering.dto.AvailabilityUpdateRequest;
+import com.jai.dto.AvailabilityUpdateRequest;
 import com.foodordering.dto.OwnerSettingsResponse;
 import com.foodordering.dto.PasswordUpdateRequest;
 import com.foodordering.dto.PayoutUpdateRequest;

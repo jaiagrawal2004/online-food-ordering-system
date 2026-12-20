@@ -1,6 +1,6 @@
 package com.foodordering.controller;
 
-import com.foodordering.dto.AvailabilityUpdateRequest;
+import com.jai.dto.AvailabilityUpdateRequest;
 import com.foodordering.dto.OwnerSettingsResponse;
 import com.foodordering.dto.PasswordUpdateRequest;
 import com.foodordering.dto.PayoutUpdateRequest;
@@ -30,7 +30,7 @@ public class OwnerSettingsController {
     }
 
     @PatchMapping(value = "/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity> updateProfile(
+    public ResponseEntity<?> updateProfile(
             Principal principal,
             @RequestParam("name") String name,
             @RequestParam("cuisine") String cuisine,
@@ -47,7 +47,7 @@ public class OwnerSettingsController {
     }
 
     @PatchMapping("/availability")
-    public ResponseEntity> updateAvailability(
+    public ResponseEntity<?> updateAvailability(
             Principal principal,
             @RequestBody AvailabilityUpdateRequest request) {
 
@@ -56,7 +56,7 @@ public class OwnerSettingsController {
     }
 
     @PatchMapping("/payout")
-    public ResponseEntity> updatePayout(
+    public ResponseEntity<?> updatePayout(
             Principal principal,
             @RequestBody PayoutUpdateRequest request) {
 
