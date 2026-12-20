@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Earnings</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/earnings.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/earnings.js" defer></script>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span>Foodie</span><span class="brand-name">Hub</span>
+        </div>
+
+        <div class="nav-title">OWNER MENU</div>
+
+        <nav>
+            <a href="owner.html" class="nav-link">
+                <span class="nav-icon">⌂</span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="owner-restaurant.html" class="nav-link">
+                <span class="nav-icon">🏪</span>
+                <span class="nav-text">My Restaurant</span>
+            </a>
+
+            <a href="owner-menu.html" class="nav-link">
+                <span class="nav-icon">🍔</span>
+                <span class="nav-text">Food Menu</span>
+            </a>
+
+            <a href="owner-orders.html" class="nav-link">
+                <span class="nav-icon">📦</span>
+                <span class="nav-text">Orders</span>
+            </a>
+
+            <a href="earnings.html" class="nav-link active">
+                <span class="nav-icon">💰</span>
+                <span class="nav-text">Earnings</span>
+            </a>
+
+            <a href="owner-profile.html" class="nav-link">
+                <span class="nav-icon">👤</span>
+                <span class="nav-text">My Profile</span>
+            </a>
+        </nav>
+
+        <a href="#" class="nav-link logout-link" id="logoutBtn">
+            <span class="nav-icon">↪</span>
+            <span class="nav-text">Logout</span>
+        </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+            <div class="heading">
+                <h1>Earnings Overview 💰</h1>
+                <p>Track your restaurant revenue and transactions.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">O</div>
+                <div class="profile-info">
+                    <strong>Restaurant Owner</strong>
+                    <small>Owner Account</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- FILTER -->
+        <section class="toolbar">
+            <div>
+                <h2>Financial Summary</h2>
+                <p class="section-subtitle">Your restaurant's financial performance</p>
+            </div>
+
+            <select id="periodFilter">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 3 Months</option>
+                <option value="365">Last 12 Months</option>
+            </select>
+        </section>
+
+        <!-- STATS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Total Earnings</span>
+                    <span class="stat-icon orange">💰</span>
+                </div>
+                <h2 id="totalEarnings">—</h2>
+                <div class="stat-note">Lifetime paid revenue</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Today's Earnings</span>
+                    <span class="stat-icon green">📈</span>
+                </div>
+                <h2 id="todayEarnings">—</h2>
+                <div class="stat-note">Paid revenue today</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Monthly Earnings</span>
+                    <span class="stat-icon blue">📅</span>
+                </div>
+                <h2 id="monthlyEarnings">—</h2>
+                <div class="stat-note">Paid revenue this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">Completed Orders</span>
+                    <span class="stat-icon purple">🛍️</span>
+                </div>
+                <h2 id="completedOrders">—</h2>
+                <div class="stat-note">Successfully completed</div>
+            </div>
+
+        </section>
+
+        <!-- CHART AND BREAKDOWN -->
+        <section class="content-grid">
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Revenue Analytics</h3>
+                        <p>Paid revenue over time</p>
+                    </div>
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>Earnings Breakdown</h3>
+                        <p>Payment overview</p>
+                    </div>
+                </div>
+
+                <div class="earning-row">
+                    <div class="earning-left">
+                        <div class="earning-symbol">💳</div>
+                        <div>
+                            <strong>Online Payments</strong>
+                            <small>Paid Razorpay payments</small>
+                        </div>
+                    </div>
+                    <span class="earning-value" id="onlineEarnings">—</span>
+                </div>
+
+                <div class="earning-row">
+                    <div class="earning-left">
+                        <div class="earning-symbol">💵</div>
+                        <div>
+                            <strong>Cash Payments</strong>
+                            <small>Paid cash on delivery</small>
+                        </div>
+                    </div>
+                    <span class="earning-value" id="cashEarnings">—</span>
+                </div>
+
+                <div class="earning-row">
+                    <div class="earning-left">
+                        <div class="earning-symbol">⏳</div>
+                        <div>
+                            <strong>Pending Payments</strong>
+                            <small>Awaiting confirmation</small>
+                        </div>
+                    </div>
+                    <span class="earning-value" id="pendingEarnings">—</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section class="transactions">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Recent Transactions</h3>
+                    <p>Latest restaurant payment activity</p>
+                </div>
+
+                <button class="refresh-btn" id="refreshBtn" type="button">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ORDER ID</th>
+                            <th>DATE</th>
+                            <th>PAYMENT METHOD</th>
+                            <th>AMOUNT</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTable">
+                        <tr>
+                            <td colspan="5" class="empty">Loading transactions...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <div class="footer">
+            © 2026 FoodieHub. All rights reserved.
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

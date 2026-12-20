@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | My Restaurant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/owner-restaurant.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">F</div>
+            <span>Foodie<span class="brand-orange">Hub</span></span>
+        </div>
+
+        <div class="sidebar-label">OWNER PANEL</div>
+
+        <nav class="sidebar-nav">
+            <a href="owner.html" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="restaurant.html" class="nav-link active">
+                <span>🏪</span> My Restaurant
+            </a>
+            <a href="menu.html" class="nav-link">
+                <span>🍽</span> Food Menu
+            </a>
+            <a href="orders.html" class="nav-link">
+                <span>📦</span> Orders
+            </a>
+            <a href="earnings.html" class="nav-link">
+                <span>₹</span> Earnings
+            </a>
+            <a href="profile.html" class="nav-link">
+                <span>👤</span> My Profile
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <div class="help-icon">💬</div>
+                <strong>Need Help?</strong>
+                <p>We're here to support your business.</p>
+            </div>
+
+            <button class="logout-btn" id="logoutBtn">
+                <span>↪</span> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb">Owner Panel / My Restaurant</div>
+                <h1>My Restaurant</h1>
+                <p class="page-subtitle">Manage and view your restaurant information.</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="owner-avatar" id="ownerAvatar">O</div>
+            </div>
+        </header>
+
+        <section class="restaurant-banner">
+            <div class="banner-content">
+                <span class="eyebrow">YOUR BUSINESS</span>
+                <h2 id="bannerRestaurantName">Loading restaurant...</h2>
+                <p id="bannerCuisine">Your restaurant information will appear here.</p>
+            </div>
+
+            <div class="banner-status">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="restaurantStatus">Loading</span>
+            </div>
+        </section>
+
+        <div class="alert-message" id="alertMessage"></div>
+
+        <section class="section-heading">
+            <div>
+                <h2>Restaurant Overview</h2>
+                <p>Your registered restaurant details</p>
+            </div>
+
+            <button class="outline-btn" id="refreshBtn">↻ Refresh</button>
+        </section>
+
+        <section class="restaurant-layout">
+
+            <div class="left-column">
+
+                <div class="panel restaurant-info-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Basic Information</h3>
+                            <p>Restaurant identity and description</p>
+                        </div>
+                        <span class="panel-icon">🏪</span>
+                    </div>
+
+                    <div class="restaurant-image" id="restaurantImage">
+                        <div class="image-placeholder">🍴</div>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Restaurant Name</label>
+                        <h3 id="restaurantName">—</h3>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Cuisine Type</label>
+                        <p id="cuisineType">—</p>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Description</label>
+                        <p id="restaurantDescription">—</p>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Opening Hours</label>
+                        <p id="openingHours">—</p>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Registration Date</label>
+                        <p id="registrationDate">—</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Restaurant Availability</h3>
+                            <p>Control whether customers can see your restaurant as open.</p>
+                        </div>
+                        <span class="panel-icon">🟢</span>
+                    </div>
+
+                    <div class="availability-row">
+                        <div>
+                            <strong id="availabilityTitle">Restaurant status</strong>
+                            <p id="availabilityDescription">Loading current status...</p>
+                        </div>
+
+                        <button class="status-toggle" id="statusToggle" aria-label="Toggle restaurant status">
+                            <span></span>
+                        </button>
+                    </div>
+
+                    <button class="primary-btn" id="statusActionBtn">
+                        Update Restaurant Status
+                    </button>
+                </div>
+
+            </div>
+
+            <div class="right-column">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Contact Information</h3>
+                            <p>Customer contact details</p>
+                        </div>
+                        <span class="panel-icon">📞</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-icon">✉</span>
+                        <div>
+                            <label>Email</label>
+                            <p id="contactEmail">—</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-icon">☎</span>
+                        <div>
+                            <label>Mobile</label>
+                            <p id="contactMobile">—</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-icon">𝕏</span>
+                        <div>
+                            <label>Twitter</label>
+                            <p id="contactTwitter">—</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-icon">◎</span>
+                        <div>
+                            <label>Instagram</label>
+                            <p id="contactInstagram">—</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Restaurant Address</h3>
+                            <p>Registered business location</p>
+                        </div>
+                        <span class="panel-icon">📍</span>
+                    </div>
+
+                    <h4 id="addressName">—</h4>
+                    <p class="address-text" id="restaurantAddress">Address not available</p>
+                    <div class="address-postal" id="addressPostal">—</div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Restaurant Rating</h3>
+                            <p>Customer feedback overview</p>
+                        </div>
+                        <span class="panel-icon">⭐</span>
+                    </div>
+
+                    <div class="rating-display">
+                        <strong id="restaurantRating">—</strong>
+                        <span>★</span>
+                    </div>
+                    <p class="rating-caption">
+                        <span id="ratingCount">0</span> ratings received
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="footer">
+            © 2026 FoodieHub. All rights reserved.
+        </footer>
+
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/owner-restaurant.js"></script>
+</body>
+</html>

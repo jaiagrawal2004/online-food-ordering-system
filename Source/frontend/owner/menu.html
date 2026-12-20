@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Manage Food Menu</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/owner-menu.css">
+</head>
+<body>
+
+<div class="admin-layout owner-layout">
+
+    <aside class="admin-sidebar" id="ownerSidebar">
+        <a href="dashboard.html" class="admin-brand">Foodie<span>Hub</span></a>
+
+        <p class="sidebar-heading">RESTAURANT</p>
+        <a href="dashboard.html" class="sidebar-link">📊 Dashboard</a>
+        <a href="restaurant.html" class="sidebar-link">🏪 My Restaurant</a>
+        <a href="menu.html" class="sidebar-link active">🍔 Food Menu</a>
+        <a href="categories.html" class="sidebar-link">📂 Categories</a>
+
+        <p class="sidebar-heading">ORDERS</p>
+        <a href="orders.html" class="sidebar-link">📦 All Orders</a>
+        <a href="pending-orders.html" class="sidebar-link">⏳ Pending Orders</a>
+
+        <p class="sidebar-heading">BUSINESS</p>
+        <a href="earnings.html" class="sidebar-link">💰 Earnings</a>
+        <a href="reviews.html" class="sidebar-link">⭐ Reviews</a>
+        <a href="ingredients.html" class="sidebar-link">🥗 Ingredients</a>
+
+        <p class="sidebar-heading">ACCOUNT</p>
+        <a href="profile.html" class="sidebar-link">👤 My Profile</a>
+
+        <button id="logoutButton" class="admin-logout">Logout ↗</button>
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton">☰</button>
+                <div>
+                    <h1>Food Menu</h1>
+                    <p>Add and manage your restaurant food items.</p>
+                </div>
+            </div>
+
+            <div class="admin-user">
+                <div class="admin-avatar">O</div>
+                <div>
+                    <strong>Restaurant Owner</strong>
+                    <small>Owner Account</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+
+        <section class="menu-page-heading">
+            <div>
+                <h2>Manage Your Food Items 🍔</h2>
+                <p>Add delicious food items and keep your menu updated.</p>
+            </div>
+
+            <button class="add-food-button" id="openAddForm">
+                + Add New Food
+            </button>
+        </section>
+
+        <!-- SUMMARY -->
+
+        <section class="menu-summary">
+            <div class="menu-summary-card">
+                <span>Total Food Items</span>
+                <h2 id="totalFoodCount">0</h2>
+            </div>
+
+            <div class="menu-summary-card">
+                <span>Available Items</span>
+                <h2 id="availableFoodCount">0</h2>
+            </div>
+
+            <div class="menu-summary-card">
+                <span>Unavailable Items</span>
+                <h2 id="unavailableFoodCount">0</h2>
+            </div>
+        </section>
+
+        <!-- ADD / EDIT FORM -->
+
+        <section class="food-form-panel" id="foodFormPanel" hidden>
+
+            <div class="food-form-header">
+                <div>
+                    <h2 id="formHeading">Add New Food</h2>
+                    <p>Enter your food item details below.</p>
+                </div>
+                <button type="button" class="close-form" id="closeForm">✕</button>
+            </div>
+
+            <form id="foodForm">
+
+                <input type="hidden" id="foodId">
+
+                <div class="food-form-grid">
+
+                    <div class="food-field">
+                        <label for="foodName">Food Name *</label>
+                        <input type="text" id="foodName" placeholder="e.g. Paneer Butter Masala" required>
+                    </div>
+
+                    <div class="food-field">
+                        <label for="foodPrice">Price (₹) *</label>
+                        <input type="number" id="foodPrice" min="1" step="0.01" placeholder="e.g. 250" required>
+                    </div>
+
+                    <div class="food-field">
+                        <label for="foodCategory">Category *</label>
+                        <input type="text" id="foodCategory" placeholder="e.g. Main Course" required>
+                    </div>
+
+                    <div class="food-field">
+                        <label for="foodImage">Image URL</label>
+                        <input type="url" id="foodImage" placeholder="https://example.com/food.jpg">
+                    </div>
+
+                    <div class="food-field full-width">
+                        <label for="foodDescription">Description *</label>
+                        <textarea id="foodDescription" rows="3" placeholder="Describe your food item..." required></textarea>
+                    </div>
+
+                    <div class="food-field">
+                        <label for="foodType">Food Type</label>
+                        <select id="foodType">
+                            <option value="true">Vegetarian</option>
+                            <option value="false">Non-Vegetarian</option>
+                        </select>
+                    </div>
+
+                    <div class="food-field">
+                        <label for="foodSeasonal">Seasonal Food</label>
+                        <select id="foodSeasonal">
+                            <option value="false">No</option>
+                            <option value="true">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="food-field full-width">
+                        <label class="availability-label">
+                            <input type="checkbox" id="foodAvailable" checked>
+                            Food item is available
+                        </label>
+                    </div>
+
+                </div>
+
+                <div class="food-form-actions">
+                    <button type="button" class="cancel-food-button" id="cancelForm">Cancel</button>
+                    <button type="submit" class="save-food-button">Save Food Item</button>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- FILTERS -->
+
+        <section class="food-list-panel">
+
+            <div class="food-list-header">
+                <div>
+                    <h2>Your Food Items</h2>
+                    <p>Manage all items in your restaurant menu.</p>
+                </div>
+
+                <div class="food-filters">
+                    <input type="search" id="foodSearch" placeholder="Search food...">
+
+                    <select id="foodFilter">
+                        <option value="all">All Items</option>
+                        <option value="available">Available</option>
+                        <option value="unavailable">Unavailable</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="foodMessage" class="food-message" role="status">
+                Menu items will appear here after connecting the food API.
+            </div>
+
+            <div class="food-items-grid" id="foodItemsGrid"></div>
+
+        </section>
+
+        <footer class="admin-footer">
+            © 2026 FoodieHub. Restaurant Owner Panel.
+        </footer>
+
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/owner-menu.js"></script>
+
+</body>
+</html>

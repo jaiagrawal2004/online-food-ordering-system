@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | FoodieHub</title>
+
+    <!-- Main Website CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <!-- My Orders Page CSS -->
+    <link rel="stylesheet" href="../css/orders.css">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <h2>FoodieHub</h2>
+
+        <nav>
+            <a href="home.html">Home</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="cart.html">Cart</a>
+            <a href="orders.html" class="active">My Orders</a>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="orders-container">
+
+        <div class="orders-heading">
+            <h1>My Orders</h1>
+            <p>Track your food orders and check their status.</p>
+        </div>
+
+        <!-- Loading / Error Message -->
+        <div id="ordersMessage" class="order-message">
+            Loading your orders...
+        </div>
+
+        <!-- Orders List -->
+        <div id="ordersList"></div>
+
+    </main>
+
+    <!-- JavaScript -->
+    <script src="../js/api.js"></script>
+    <script src="../js/orders.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Menu | FoodieHub</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customer.css">
+</head>
+<body>
+
+<header class="customer-navbar">
+    <a href="../index.html" class="brand-logo">Foodie<span>Hub</span></a>
+
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="restaurants.html">Restaurants</a>
+        <a href="cart.html">Cart</a>
+        <a href="orders.html">My Orders</a>
+        <a href="favorites.html">Favorites</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="../login.html" class="login-link">Login</a>
+    </div>
+</header>
+
+<main class="page-container">
+
+    <section class="restaurant-info">
+        <p class="eyebrow">FOODIEHUB MENU</p>
+        <h1 id="restaurantName">Restaurant Menu</h1>
+        <p id="restaurantDescription">Choose your favourite food.</p>
+    </section>
+
+    <section class="section-heading">
+        <div>
+            <h2>Explore Menu</h2>
+            <p>Fresh and delicious food for you.</p>
+        </div>
+    </section>
+
+    <div class="menu-filters">
+        <label>
+            <input type="checkbox" id="vegetarian">
+            Veg
+        </label>
+
+        <label>
+            <input type="checkbox" id="nonveg">
+            Non-Veg
+        </label>
+
+        <label>
+            <input type="checkbox" id="seasonal">
+            Seasonal
+        </label>
+    </div>
+
+    <div id="menuMessage" class="message-box"></div>
+
+    <section id="foodList" class="food-grid">
+        <div class="loading-card">Loading food menu...</div>
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <h2>FoodieHub</h2>
+    <p>Good food. Good mood.</p>
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/menu.js"></script>
+
+</body>
+</html>

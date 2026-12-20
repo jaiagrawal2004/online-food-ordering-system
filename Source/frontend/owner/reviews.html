@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Reviews | FoodieHub Owner</title>
+
+    <link rel="stylesheet" href="../css/owner-reviews.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">🍴 FoodieHub</div>
+        <p class="sidebar-label">OWNER PANEL</p>
+
+        <nav>
+            <a href="owner.html">Dashboard</a>
+            <a href="restaurant.html">My Restaurant</a>
+            <a href="menu.html">Menu Management</a>
+            <a href="orders.html">Orders</a>
+            <a href="earnings.html">Earnings</a>
+            <a href="reviews.html" class="active">Reviews</a>
+            <a href="profile.html">My Profile</a>
+        </nav>
+
+        <button id="logoutBtn" class="logout-btn">↪ Logout</button>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Customer Reviews</h1>
+                <p>Manage and view customer feedback.</p>
+            </div>
+
+            <div class="owner-avatar" id="ownerAvatar">O</div>
+        </header>
+
+        <section class="page-content">
+
+            <div class="welcome-section">
+                <div>
+                    <span class="eyebrow">CUSTOMER EXPERIENCE</span>
+                    <h2>Restaurant Reviews</h2>
+                    <p>See what customers think about your restaurant.</p>
+                </div>
+
+                <button id="refreshBtn" class="refresh-btn">
+                    ↻ Refresh
+                </button>
+            </div>
+
+            <div id="alertMessage" class="alert-message"></div>
+
+            <!-- REVIEW STATISTICS -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <span class="stat-icon">⭐</span>
+                    <p>Average Rating</p>
+                    <h2 id="averageRating">—</h2>
+                    <small>Overall customer rating</small>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon">💬</span>
+                    <p>Total Reviews</p>
+                    <h2 id="totalReviews">0</h2>
+                    <small>Customer feedback received</small>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon">👍</span>
+                    <p>5 Star Reviews</p>
+                    <h2 id="fiveStarReviews">0</h2>
+                    <small>Excellent customer feedback</small>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-icon">📈</span>
+                    <p>Rating Score</p>
+                    <h2 id="ratingScore">—</h2>
+                    <small>Out of 5 stars</small>
+                </div>
+
+            </section>
+
+            <!-- RATING DISTRIBUTION -->
+            <section class="content-card">
+                <div class="section-heading">
+                    <div>
+                        <h3>Rating Overview</h3>
+                        <p>Distribution of customer ratings</p>
+                    </div>
+                </div>
+
+                <div id="ratingDistribution" class="rating-distribution">
+                    <p class="empty-message">Rating statistics will appear here.</p>
+                </div>
+            </section>
+
+            <!-- REVIEWS LIST -->
+            <section class="content-card">
+
+                <div class="section-heading">
+                    <div>
+                        <h3>All Customer Reviews</h3>
+                        <p>Read feedback shared by your customers.</p>
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <input
+                        type="search"
+                        id="reviewSearch"
+                        placeholder="Search customer or review..."
+                    >
+
+                    <select id="ratingFilter">
+                        <option value="all">All Ratings</option>
+                        <option value="5">5 Stars</option>
+                        <option value="4">4 Stars</option>
+                        <option value="3">3 Stars</option>
+                        <option value="2">2 Stars</option>
+                        <option value="1">1 Star</option>
+                    </select>
+
+                    <select id="sortFilter">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Rating</option>
+                        <option value="lowest">Lowest Rating</option>
+                    </select>
+                </div>
+
+                <div id="reviewsList" class="reviews-list">
+                    <div class="loading-state">
+                        Loading customer reviews...
+                    </div>
+                </div>
+
+                <div id="emptyReviews" class="empty-state" hidden>
+                    <div class="empty-icon">💬</div>
+                    <h3>No Reviews Found</h3>
+                    <p>Customer reviews will appear here when available.</p>
+                </div>
+
+            </section>
+
+        </section>
+
+        <footer>
+            © 2026 FoodieHub. All rights reserved.
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/owner-reviews.js"></script>
+
+</body>
+</html>

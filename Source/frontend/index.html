@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Premium Food Delivery</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html" class="logo">
+        <span class="logo-icon">F</span>
+        Foodie<span>Hub.</span>
+    </a>
+
+    <div class="location">
+        <span>⌖</span>
+        <div>
+            <small>Delivering to</small>
+            <strong>Your Location</strong>
+        </div>
+    </div>
+
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#restaurants">Restaurants</a>
+        <a href="#categories">Categories</a>
+        <a href="#offers">Offers</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="customer/cart.html" class="cart-button">
+            🛒 <span id="cart-count">0</span>
+        </a>
+        <a href="login.html" class="login-button">Login / Signup</a>
+    </div>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="eyebrow">GOOD FOOD. GOOD MOOD.</span>
+
+        <h1>
+            Delicious food,<br>
+            <span>delivered with love.</span>
+        </h1>
+
+        <p>
+            Discover the best restaurants around you.
+            Fresh flavours and amazing meals, delivered
+            right to your doorstep.
+        </p>
+
+        <div class="hero-search">
+            <span>⌕</span>
+            <input type="text" id="search-input"
+                   placeholder="Search restaurants or dishes...">
+            <button id="search-btn">Search</button>
+        </div>
+
+        <a href="#restaurants" class="primary-button">
+            Explore Restaurants →
+        </a>
+
+        <div class="hero-trust">
+            <span>✓ Fresh Food</span>
+            <span>✓ Easy Ordering</span>
+            <span>✓ Secure Payment</span>
+        </div>
+    </div>
+
+    <div class="hero-image">
+        <img
+          src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1000"
+          alt="Fresh delicious food">
+        <div class="floating-card">
+            <span>⭐ 4.9/5</span>
+            <small>Customer Favourite</small>
+        </div>
+    </div>
+</section>
+
+<section class="categories section" id="categories">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">EXPLORE FLAVOURS</span>
+            <h2>What's on your mind?</h2>
+        </div>
+    </div>
+
+    <div class="category-grid">
+        <a class="category-card" href="#restaurants">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300" alt="Pizza">
+            <h3>Pizza</h3>
+        </a>
+
+        <a class="category-card" href="#restaurants">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300" alt="Burger">
+            <h3>Burgers</h3>
+        </a>
+
+        <a class="category-card" href="#restaurants">
+            <img src="https://images.unsplash.com/photo-157寿" alt="Indian food">
+            <h3>Indian</h3>
+        </a>
+
+        <a class="category-card" href="#restaurants">
+            <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=300" alt="Noodles">
+            <h3>Noodles</h3>
+        </a>
+
+        <a class="category-card" href="#restaurants">
+            <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=300" alt="Dessert">
+            <h3>Desserts</h3>
+        </a>
+
+        <a class="category-card" href="#restaurants">
+            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=300" alt="Healthy food">
+            <h3>Healthy</h3>
+        </a>
+    </div>
+</section>
+
+<section class="restaurants section" id="restaurants">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">HANDPICKED FOR YOU</span>
+            <h2>Popular Restaurants</h2>
+            <p>Explore restaurants available on FoodieHub.</p>
+        </div>
+        <a href="customer/restaurants.html" class="view-all">
+            View All →
+        </a>
+    </div>
+
+    <div id="restaurant-list" class="restaurant-grid">
+        <p class="loading">Loading restaurants...</p>
+    </div>
+</section>
+
+<section class="offer-banner section" id="offers">
+    <div>
+        <span class="eyebrow">SPECIAL OFFER</span>
+        <h2>Good food deserves<br>great savings.</h2>
+        <p>Discover exciting offers on your favourite meals.</p>
+        <a href="customer/restaurants.html" class="offer-button">
+            Order Now →
+        </a>
+    </div>
+    <div class="offer-art">🍕</div>
+</section>
+
+<section class="why-us section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">WHY FOODIEHUB</span>
+            <h2>Food ordering made simple.</h2>
+        </div>
+    </div>
+
+    <div class="benefit-grid">
+        <div class="benefit-card">
+            <span>🍽️</span>
+            <h3>Quality Food</h3>
+            <p>Discover delicious meals from restaurants.</p>
+        </div>
+        <div class="benefit-card">
+            <span>⚡</span>
+            <h3>Easy Ordering</h3>
+            <p>Find and order your favourite food easily.</p>
+        </div>
+        <div class="benefit-card">
+            <span>🔒</span>
+            <h3>Secure Payments</h3>
+            <p>Convenient payment experience.</p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer class="footer">
+    <a href="index.html" class="logo">
+        <span class="logo-icon">F</span>
+        Foodie<span>Hub.</span>
+    </a>
+    <p>Made for food lovers. © 2026 FoodieHub.</p>
+    <div>
+        <a href="#home">Home</a>
+        <a href="#restaurants">Restaurants</a>
+        <a href="login.html">Account</a>
+    </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/home.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Menu | FoodieHub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px #ddd}
+header h2{margin:0;color:#fc8019}
+header a{color:#333;text-decoration:none;font-weight:bold}
+.container{max-width:1150px;margin:30px auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;font-weight:bold}
+.primary{background:#fc8019;color:white}
+.secondary{background:#333;color:white}
+.danger{background:#dc3545;color:white}
+.success{background:#198754;color:white}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,select,textarea{padding:12px;border:1px solid #ddd;border-radius:7px;font:inherit}
+.filters input{flex:1;min-width:200px}
+.filters select{min-width:180px;background:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.food-card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #00000012}
+.food-card img{width:100%;height:175px;object-fit:cover;background:#eee}
+.food-info{padding:16px}
+.food-info h3{margin:0 0 8px}
+.food-info p{color:#666;line-height:1.4}
+.price{font-size:20px;font-weight:bold;color:#fc8019}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}
+.actions button{padding:9px 12px}
+.status{font-size:13px;font-weight:bold}
+.available{color:green}.unavailable{color:#dc3545}
+#message{margin:15px 0;padding:12px;border-radius:7px;display:none}
+#message.error{background:#ffe5e5;color:#b00020;display:block}
+#message.ok{background:#e4f7e9;color:#176b32;display:block}
+.empty{background:white;padding:35px;text-align:center;border-radius:10px;color:#666}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:25px}
+.modal-content{background:white;max-width:550px;margin:25px auto;padding:25px;border-radius:12px}
+.modal-content h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%}
+.checks{display:flex;gap:20px;flex-wrap:wrap;margin:15px 0}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<header>
+    <h2>FoodieHub Owner</h2>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+    <div class="top">
+        <div>
+            <h1>Food Menu Management</h1>
+            <p>Manage your restaurant food items</p>
+        </div>
+        <button class="primary" id="addFoodBtn">+ Add Food</button>
+    </div>
+
+    <div id="message"></div>
+
+    <div class="filters">
+        <input id="searchInput" placeholder="Search food by name...">
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+        </select>
+        <select id="availabilityFilter">
+            <option value="">All Availability</option>
+            <option value="true">Available</option>
+            <option value="false">Unavailable</option>
+        </select>
+    </div>
+
+    <div id="foodList" class="grid">
+        <div class="empty">Loading foods...</div>
+    </div>
+</main>
+
+<div class="modal" id="foodModal">
+    <div class="modal-content">
+        <h2 id="modalTitle">Add Food</h2>
+        <form id="foodForm">
+            <input type="hidden" id="foodId">
+
+            <div class="form-grid">
+                <input class="full" id="foodName" placeholder="Food name" required maxlength="150">
+                <textarea class="full" id="foodDescription" placeholder="Food description" rows="3"></textarea>
+                <input id="foodPrice" type="number" placeholder="Price (₹)" min="1" required>
+                <select id="foodCategory" required>
+                    <option value="">Select Category</option>
+                </select>
+                <input class="full" id="foodImages" placeholder="Image URL (optional)">
+            </div>
+
+            <div class="checks">
+                <label><input type="checkbox" id="foodVegetarian"> Vegetarian</label>
+                <label><input type="checkbox" id="foodSeasonal"> Seasonal</label>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary" id="cancelBtn">Cancel</button>
+                <button type="submit" class="primary" id="saveBtn">Save Food</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/owner-food-menu.js"></script>
+</body>
+</html>

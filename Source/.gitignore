@@ -1,0 +1,51 @@
+﻿
+# ================= JAVA / MAVEN =================
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Keep Maven Wrapper files tracked
+!.mvn/wrapper/maven-wrapper.jar
+
+# ================= IDE =================
+.vscode/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# ================= LOGS =================
+*.log
+logs/
+
+# ================= ENVIRONMENT / SECRETS =================
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-dev.properties
+application-secret.properties
+
+# ================= FRONTEND =================
+**/node_modules/
+**/dist/
+**/build/
+
+# ================= OS FILES =================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ================= TEMPORARY FILES =================
+*.tmp
+*.bak
+*.swp
+*.orig
+
+
+# ================= SENSITIVE CONFIGURATION =================
+**/application.properties

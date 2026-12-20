@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Settings | Online Food Ordering System</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --sidebar: #1e293b;
+      --sidebar-hover: #334155;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 0 12px 24px;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 16px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-links a.active {
+      border-left: 4px solid var(--primary);
+    }
+
+    .logout-btn {
+      margin-top: auto;
+      background: transparent;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn:hover {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1050px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .card .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input,
+    textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .toggle-row span {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: 26px;
+      transition: 0.2s;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background-color: #16a34a;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .main {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Restaurant Owner</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="menu.html">Menu Items</a></li>
+      <li><a href="orders.html">Orders</a></li>
+      <li><a href="payments.html">Payments</a></li>
+      <li><a href="setting.html" class="active">Settings</a></li>
+    </ul>
+    <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <h1>Owner &amp; Restaurant Settings</h1>
+      <p>Manage restaurant profile, store availability, payout details, and password.</p>
+    </div>
+
+    <div id="statusAlert" class="alert" role="alert"></div>
+
+    <!-- 1. Restaurant Profile -->
+    <section class="card">
+      <h2>Restaurant Profile</h2>
+      <p class="subtitle">Details visible to customers on your restaurant page.</p>
+      <form id="profileForm" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="restaurantName">Restaurant Name</label>
+            <input type="text" id="restaurantName" name="name" required />
+          </div>
+          <div class="form-group">
+            <label for="cuisineType">Cuisine Type</label>
+            <input type="text" id="cuisineType" name="cuisine" placeholder="e.g., North Indian, Chinese" required />
+          </div>
+          <div class="form-group">
+            <label for="contactPhone">Contact Phone</label>
+            <input type="tel" id="contactPhone" name="phone" required />
+          </div>
+          <div class="form-group">
+            <label for="contactEmail">Business Email</label>
+            <input type="email" id="contactEmail" name="email" required />
+          </div>
+          <div class="form-group full">
+            <label for="restaurantAddress">Restaurant Address</label>
+            <input type="text" id="restaurantAddress" name="address" required />
+          </div>
+          <div class="form-group full">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Write a short description about your restaurant..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label for="bannerImage">Restaurant Logo / Cover Image</label>
+            <input type="file" id="bannerImage" name="image" accept="image/*" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Store Availability & Hours -->
+    <section class="card">
+      <h2>Store Status &amp; Timings</h2>
+      <p class="subtitle">Control online order acceptance and delivery timings.</p>
+      <form id="availabilityForm">
+        <div class="toggle-row">
+          <div>
+            <strong>Accepting Online Orders</strong><br />
+            <span>Turn off to temporarily mark your restaurant closed.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="isOpen" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="openingTime">Opening Time</label>
+            <input type="time" id="openingTime" value="09:00" required />
+          </div>
+          <div class="form-group">
+            <label for="closingTime">Closing Time</label>
+            <input type="time" id="closingTime" value="23:00" required />
+          </div>
+          <div class="form-group">
+            <label for="prepTime">Avg. Preparation Time (mins)</label>
+            <input type="number" id="prepTime" min="5" max="120" value="25" required />
+          </div>
+          <div class="form-group">
+            <label for="minOrder">Minimum Order Amount (₹)</label>
+            <input type="number" id="minOrder" min="0" step="1" value="100" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Save Timings</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Payout & Tax Details -->
+    <section class="card">
+      <h2>Payout &amp; License Details</h2>
+      <p class="subtitle">Bank or UPI details for receiving order payouts.</p>
+      <form id="payoutForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="accountHolder">Account Holder Name</label>
+            <input type="text" id="accountHolder" required />
+          </div>
+          <div class="form-group">
+            <label for="upiId">UPI ID / Bank Account No.</label>
+            <input type="text" id="upiId" placeholder="owner@upi or Account Number" required />
+          </div>
+          <div class="form-group">
+            <label for="ifscCode">IFSC Code</label>
+            <input type="text" id="ifscCode" placeholder="e.g., SBIN0001234" />
+          </div>
+          <div class="form-group">
+            <label for="gstNumber">GSTIN / FSSAI License No.</label>
+            <input type="text" id="gstNumber" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Save Payout Details</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Password Change -->
+    <section class="card">
+      <h2>Change Owner Password</h2>
+      <p class="subtitle">Update your login password securely.</p>
+      <form id="passwordForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" required />
+          </div>
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password" id="confirmPassword" minlength="6" required />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn-primary">Update Password</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script>
+    const alertBox = document.getElementById("statusAlert");
+
+    function showAlert(message, type = "success") {
+      alertBox.textContent = message;
+      alertBox.className = `alert ${type}`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Load saved owner settings
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        if (typeof ApiService !== "undefined" && ApiService.get) {
+          const data = await ApiService.get("/owner/settings");
+          if (data) {
+            document.getElementById("restaurantName").value = data.name || "";
+            document.getElementById("cuisineType").value = data.cuisine || "";
+            document.getElementById("contactPhone").value = data.phone || "";
+            document.getElementById("contactEmail").value = data.email || "";
+            document.getElementById("restaurantAddress").value = data.address || "";
+            document.getElementById("description").value = data.description || "";
+            document.getElementById("isOpen").checked = data.isOpen ?? true;
+            document.getElementById("openingTime").value = data.openingTime || "09:00";
+            document.getElementById("closingTime").value = data.closingTime || "23:00";
+            document.getElementById("prepTime").value = data.prepTime || 25;
+            document.getElementById("minOrder").value = data.minOrder || 100;
+            document.getElementById("accountHolder").value = data.accountHolder || "";
+            document.getElementById("upiId").value = data.upiId || "";
+            document.getElementById("ifscCode").value = data.ifscCode || "";
+            document.getElementById("gstNumber").value = data.gstNumber || "";
+          }
+        }
+      } catch (err) {
+        console.warn("Could not preload owner settings:", err);
+      }
+    });
+
+    // 1. Update Restaurant Profile (FormData for image upload)
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      try {
+        await ApiService.patch("/owner/profile", formData);
+        showAlert("Restaurant profile updated successfully.");
+      } catch (err) {
+        showAlert(err.message || "Failed to update restaurant profile.", "error");
+      }
+    });
+
+    // 2. Update Store Availability & Timings
+    document.getElementById("availabilityForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        isOpen: document.getElementById("isOpen").checked,
+        openingTime: document.getElementById("openingTime").value,
+        closingTime: document.getElementById("closingTime").value,
+        prepTime: Number(document.getElementById("prepTime").value),
+        minOrder: Number(document.getElementById("minOrder").value)
+      };
+      try {
+        await ApiService.patch("/owner/availability", payload);
+        showAlert("Store status and timings updated.");
+      } catch (err) {
+        showAlert(err.message || "Failed to update timings.", "error");
+      }
+    });
+
+    // 3. Update Payout Details
+    document.getElementById("payoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        accountHolder: document.getElementById("accountHolder").value.trim(),
+        upiId: document.getElementById("upiId").value.trim(),
+        ifscCode: document.getElementById("ifscCode").value.trim(),
+        gstNumber: document.getElementById("gstNumber").value.trim()
+      };
+      try {
+        await ApiService.patch("/owner/payout", payload);
+        showAlert("Payout details saved.");
+      } catch (err) {
+        showAlert(err.message || "Failed to save payout details.", "error");
+      }
+    });
+
+    // 4. Update Password
+    document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const currentPassword = document.getElementById("currentPassword").value;
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (newPassword !== confirmPassword) {
+        showAlert("New password and confirm password do not match.", "error");
+        return;
+      }
+
+      try {
+        await ApiService.patch("/owner/password", { currentPassword, newPassword });
+        e.target.reset();
+        showAlert("Password updated successfully.");
+      } catch (err) {
+        showAlert(err.message || "Current password is incorrect.", "error");
+      }
+    });
+
+    // Logout
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      if (typeof logout === "function") {
+        logout();
+      } else {
+        localStorage.clear();
+        window.location.href = "../index.html";
+      }
+    });
+  </script>
+</body>
+</html>

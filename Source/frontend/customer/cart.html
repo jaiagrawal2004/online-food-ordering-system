@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | FoodieHub</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customer.css">
+
+</head>
+<body>
+
+<header class="customer-navbar">
+
+    <a href="../index.html" class="brand-logo">
+        Foodie<span>Hub</span>
+    </a>
+
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="restaurants.html">Restaurants</a>
+        <a href="cart.html" class="active">Cart</a>
+        <a href="orders.html">My Orders</a>
+    </nav>
+
+    <div class="nav-actions">
+        <a href="../login.html" class="login-link">Login</a>
+    </div>
+
+</header>
+
+<main class="page-container">
+
+    <section class="listing-hero">
+        <div>
+            <p class="eyebrow">YOUR FOOD SELECTION</p>
+            <h1>My Shopping Cart</h1>
+            <p>Review your items before placing your order.</p>
+        </div>
+    </section>
+
+    <div id="cartMessage" class="message-box"></div>
+
+    <section class="cart-layout">
+
+        <div class="cart-main">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Your Items</h2>
+                    <p id="cartItemCount">Loading cart...</p>
+                </div>
+
+                <button
+                    id="clearCartButton"
+                    class="clear-cart-button"
+                    type="button">
+                    Clear Cart
+                </button>
+            </div>
+
+            <div id="cartItems" class="cart-items">
+
+                <div class="loading-card">
+                    Loading your cart...
+                </div>
+
+            </div>
+
+        </div>
+
+        <aside class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Items Subtotal</span>
+                <strong id="cartSubtotal">₹0</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery Fee</span>
+                <strong id="deliveryFee">₹0</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Taxes</span>
+                <strong id="cartTax">₹0</strong>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <strong id="cartGrandTotal">₹0</strong>
+            </div>
+
+            <button
+                id="checkoutButton"
+                class="checkout-button"
+                type="button">
+                Proceed to Checkout
+            </button>
+
+            <a href="restaurants.html" class="continue-shopping">
+                ← Continue Shopping
+            </a>
+
+        </aside>
+
+    </section>
+
+</main>
+
+<footer class="customer-footer">
+    <h2>FoodieHub</h2>
+    <p>Good food. Good mood. Delivered to your door.</p>
+    <p>© 2026 FoodieHub. All rights reserved.</p>
+</footer>
+
+<script src="../js/api.js"></script>
+<script src="../js/cart.js"></script>
+
+</body>
+</html>

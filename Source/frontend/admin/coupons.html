@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub | Coupon Management</title>
+    <link rel="stylesheet" href="../css/admin-coupons.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">Foodie<span>Hub</span></div>
+        <p class="sidebar-label">ADMIN MENU</p>
+
+        <nav>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="customers.html">Customers</a>
+            <a href="owners.html">Restaurant Owners</a>
+            <a href="restaurants.html">Restaurants</a>
+            <a href="food.html">Food Management</a>
+            <a href="categories.html">Categories</a>
+            <a href="orders.html">Orders</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="coupons.html" class="active">Coupons</a>
+            <a href="profile.html">My Profile</a>
+            <a href="settings.html">Settings</a>
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h2>Coupon Management</h2>
+                <p>Create and manage promotional coupons.</p>
+            </div>
+            <div class="admin-tag">Administrator</div>
+        </header>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>Total Coupons</p>
+                <h2 id="totalCoupons">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Active Coupons</p>
+                <h2 id="activeCoupons">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Expired Coupons</p>
+                <h2 id="expiredCoupons">0</h2>
+            </div>
+        </section>
+
+        <section class="content-card">
+
+            <div class="section-header">
+                <div>
+                    <h3>All Coupons</h3>
+                    <p>Manage your discount coupon codes</p>
+                </div>
+                <button class="primary-btn" onclick="openModal()">
+                    + Create Coupon
+                </button>
+            </div>
+
+            <div class="toolbar">
+                <input type="text" id="searchInput"
+                       placeholder="Search coupon code...">
+
+                <select id="statusFilter">
+                    <option value="all">All Coupons</option>
+                    <option value="active">Active</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Coupon Code</th>
+                            <th>Discount Amount</th>
+                            <th>Expiry Date</th>
+                            <th>Terms & Conditions</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="couponTable">
+                        <tr>
+                            <td colspan="6" class="empty">Loading coupons...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- Coupon Modal -->
+<div class="modal-overlay" id="couponModal">
+    <div class="modal">
+
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Create Coupon</h2>
+                <p>Add a new promotional coupon</p>
+            </div>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+        <form id="couponForm">
+
+            <div class="form-group">
+                <label>Coupon Code</label>
+                <input type="text" id="code"
+                       placeholder="e.g. FOODIE50" required>
+            </div>
+
+            <div class="form-group">
+                <label>Discount Amount (₹)</label>
+                <input type="number" id="discountAmount"
+                       placeholder="Enter discount amount"
+                       min="0.01" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label>Validity / Expiry Date</label>
+                <input type="datetime-local" id="validityPeriod" required>
+            </div>
+
+            <div class="form-group">
+                <label>Terms and Conditions</label>
+                <textarea id="termsAndConditions"
+                          placeholder="Enter coupon terms and conditions"
+                          rows="4"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn"
+                        onclick="closeModal()">Cancel</button>
+                <button type="submit" class="primary-btn" id="saveBtn">
+                    Save Coupon
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script src="../js/admin-coupons.js"></script>
+</body>
+</html>
