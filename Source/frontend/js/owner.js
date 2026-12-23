@@ -2,7 +2,7 @@
 /* =====================================================
    FOODIEHUB - RESTAURANT OWNER DASHBOARD
    Backend: Spring Boot
-   Base URL: http://localhost:8080
+   Base URL: http://localhost:5454
 ===================================================== */
 
 const OWNER_API = {

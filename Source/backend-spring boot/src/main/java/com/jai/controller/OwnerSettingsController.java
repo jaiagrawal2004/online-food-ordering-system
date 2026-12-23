@@ -13,12 +13,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.foodordering.dto.OwnerSettingsResponse;
-
-import main.java.com.jai.dto.AvailabilityUpdateRequest;
-import main.java.com.jai.dto.PasswordUpdateRequest;
-import main.java.com.jai.dto.PayoutUpdateRequest;
-import main.java.com.jai.service.OwnerSettingsService;
+import com.jai.dto.AvailabilityUpdateRequest;
+import com.jai.dto.OwnerSettingsResponse;
+import com.jai.dto.PasswordUpdateRequest;
+import com.jai.dto.PayoutUpdateRequest;
+import com.jai.service.OwnerSettingsService;
 
 @RestController
 @RequestMapping("/api/owner")
@@ -37,7 +36,7 @@ public class OwnerSettingsController {
     }
 
     @PatchMapping(value = "/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity> updateProfile(
+    public ResponseEntity<?> updateProfile(
             Principal principal,
             @RequestParam("name") String name,
             @RequestParam("cuisine") String cuisine,
@@ -54,7 +53,7 @@ public class OwnerSettingsController {
     }
 
     @PatchMapping("/availability")
-    public ResponseEntity> updateAvailability(
+    public ResponseEntity<?> updateAvailability(
             Principal principal,
             @RequestBody AvailabilityUpdateRequest request) {
 
@@ -63,7 +62,7 @@ public class OwnerSettingsController {
     }
 
     @PatchMapping("/payout")
-    public ResponseEntity> updatePayout(
+    public ResponseEntity<?> updatePayout(
             Principal principal,
             @RequestBody PayoutUpdateRequest request) {
 

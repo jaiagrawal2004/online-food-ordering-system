@@ -1,12 +1,4 @@
-package com.foodordering.service;
-
-import com.foodordering.dto.AvailabilityUpdateRequest;
-import com.foodordering.dto.OwnerSettingsResponse;
-import com.foodordering.dto.PasswordUpdateRequest;
-import com.foodordering.dto.PayoutUpdateRequest;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
+package com.jai.service;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,10 +7,18 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.jai.dto.AvailabilityUpdateRequest;
+import com.jai.dto.OwnerSettingsResponse;
+import com.jai.dto.PasswordUpdateRequest;
+import com.jai.dto.PayoutUpdateRequest;
+
 @Service
 public class OwnerSettingsService {
 
-    // Inject your RestaurantRepository, UserRepository, and PasswordEncoder here
     private final PasswordEncoder passwordEncoder;
 
     public OwnerSettingsService(PasswordEncoder passwordEncoder) {
@@ -26,15 +26,8 @@ public class OwnerSettingsService {
     }
 
     public OwnerSettingsResponse getOwnerSettings(String ownerEmail) {
-        // 1. Fetch Restaurant & Owner entities using ownerEmail
-        // Restaurant restaurant = restaurantRepository.findByOwnerEmail(ownerEmail)
-        //         .orElseThrow(() -> new RuntimeException("Restaurant not found"));
-
         OwnerSettingsResponse dto = new OwnerSettingsResponse();
-        // 2. Map fields from your entity to dto:
-        // dto.setName(restaurant.getName());
-        // dto.setCuisine(restaurant.getCuisine());
-        // ...
+        // TODO: RestaurantRepository aur UserRepository se ownerEmail ke basis par data map karo
         return dto;
     }
 
@@ -48,51 +41,22 @@ public class OwnerSettingsService {
             String description,
             MultipartFile image) {
 
-        // Restaurant restaurant = restaurantRepository.findByOwnerEmail(ownerEmail)...
-        // restaurant.setName(name);
-        // restaurant.setCuisine(cuisine);
-        // restaurant.setPhone(phone);
-        // restaurant.setEmail(email);
-        // restaurant.setAddress(address);
-        // restaurant.setDescription(description);
-
         if (image != null && !image.isEmpty()) {
             String savedImagePath = saveImageLocally(image);
-            // restaurant.setImageUrl(savedImagePath);
+            // TODO: restaurant.setImageUrl(savedImagePath) aur save karo
         }
-
-        // restaurantRepository.save(restaurant);
     }
 
     public void updateAvailability(String ownerEmail, AvailabilityUpdateRequest request) {
-        // Restaurant restaurant = restaurantRepository.findByOwnerEmail(ownerEmail)...
-        // restaurant.setIsOpen(request.getIsOpen());
-        // restaurant.setOpeningTime(request.getOpeningTime());
-        // restaurant.setClosingTime(request.getClosingTime());
-        // restaurant.setPrepTime(request.getPrepTime());
-        // restaurant.setMinOrder(request.getMinOrder());
-        // restaurantRepository.save(restaurant);
+        // TODO: Restaurant availability fields update karke save karo
     }
 
     public void updatePayout(String ownerEmail, PayoutUpdateRequest request) {
-        // Restaurant restaurant = restaurantRepository.findByOwnerEmail(ownerEmail)...
-        // restaurant.setAccountHolder(request.getAccountHolder());
-        // restaurant.setUpiId(request.getUpiId());
-        // restaurant.setIfscCode(request.getIfscCode());
-        // restaurant.setGstNumber(request.getGstNumber());
-        // restaurantRepository.save(restaurant);
+        // TODO: Payout details update karke save karo
     }
 
     public void updatePassword(String ownerEmail, PasswordUpdateRequest request) {
-        // User owner = userRepository.findByEmail(ownerEmail)
-        //         .orElseThrow(() -> new RuntimeException("Owner account not found"));
-
-        // if (!passwordEncoder.matches(request.getCurrentPassword(), owner.getPassword())) {
-        //     throw new IllegalArgumentException("Current password is incorrect");
-        // }
-
-        // owner.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        // userRepository.save(owner);
+        // TODO: User fetch karke passwordEncoder.matches() aur encode() se update karo
     }
 
     private String saveImageLocally(MultipartFile file) {

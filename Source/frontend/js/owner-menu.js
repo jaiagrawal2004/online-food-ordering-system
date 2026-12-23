@@ -19,7 +19,7 @@ if (
     window.location.href = "../login.html";
 }
 
-const API_BASE_URL = "http://localhost:8080/api/owner";
+const API_BASE_URL = "http://localhost:5454/api/owner";
 
 const formPanel = document.getElementById("foodFormPanel");
 const foodForm = document.getElementById("foodForm");

@@ -1,4 +1,4 @@
-package com.foodordering.dto;
+package com.jai.dto;
 
 public class PasswordUpdateRequest {
     private String currentPassword;

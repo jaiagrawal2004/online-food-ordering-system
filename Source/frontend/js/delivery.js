@@ -9,7 +9,7 @@
  */
 
 const DELIVERY_API = {
-    baseUrl: "http://localhost:8080",
+    baseUrl: "http://localhost:5454",
     orders: "/api/delivery/orders",
     updateStatus: (id, status) =>
         `/api/delivery/orders/${encodeURIComponent(id)}/status?status=${encodeURIComponent(status)}`

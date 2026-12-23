@@ -2,7 +2,7 @@
 /* =====================================================
    FOODIEHUB - ADMIN DASHBOARD JS
    Backend: Spring Boot
-   API Base URL: http://localhost:8080
+   API Base URL: http://localhost:5454
 ===================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -40,7 +40,7 @@ async function loadAdminDashboard() {
         const token = sessionStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:8080/api/admin/orders",
+            "http://localhost:5454/api/admin/orders",
             {
                 method: "GET",
                 headers: {

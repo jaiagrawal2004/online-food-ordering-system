@@ -4,11 +4,11 @@
 /* =====================================================
    FOODIEHUB - CUSTOMER ORDER TRACKING
    Backend: Spring Boot
-   Base URL: http://localhost:8080
+   Base URL: http://localhost:5454
    Authentication: JWT
 ===================================================== */
 
-const API_BASE_URL = "http://localhost:8080";
+const API_BASE_URL = "http://localhost:5454";
 
 let allOrders = [];
 let selectedOrderId = null;

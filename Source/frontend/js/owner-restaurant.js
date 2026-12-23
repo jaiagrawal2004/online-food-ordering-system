@@ -2,7 +2,7 @@
 /* ==========================================
    FOODIEHUB - OWNER RESTAURANT
    Backend: Spring Boot
-   Base URL: http://localhost:8080
+   Base URL: http://localhost:5454
 ========================================== */
 
 const OWNER_RESTAURANT_API = "/api/owner/restaurant";
