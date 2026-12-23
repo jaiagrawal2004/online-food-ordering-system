@@ -1,17 +1,24 @@
 package com.foodordering.controller;
 
-import com.foodordering.dto.AvailabilityUpdateRequest;
-import com.foodordering.dto.OwnerSettingsResponse;
-import com.foodordering.dto.PasswordUpdateRequest;
-import com.foodordering.dto.PayoutUpdateRequest;
-import com.foodordering.service.OwnerSettingsService;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.security.Principal;
 import java.util.Map;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.foodordering.dto.OwnerSettingsResponse;
+
+import main.java.com.jai.dto.AvailabilityUpdateRequest;
+import main.java.com.jai.dto.PasswordUpdateRequest;
+import main.java.com.jai.dto.PayoutUpdateRequest;
+import main.java.com.jai.service.OwnerSettingsService;
 
 @RestController
 @RequestMapping("/api/owner")
