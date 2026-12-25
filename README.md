@@ -147,7 +147,7 @@ spring.datasource.password=YOUR_PASSWORD
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 
-server.port=8080
+server.port=5454
 
 Update the database username and password according to your MySQL configuration.
 
@@ -160,7 +160,7 @@ mvn spring-boot:run
 
 Backend URL:
 
-http://localhost:8080
+http://localhost:5454
 
 5. Run Frontend
 
@@ -172,7 +172,7 @@ Use Postman to test backend REST APIs.
 
 Base URL:
 
-http://localhost:8080
+http://localhost:5454
 
 The application uses REST APIs for communication between frontend and backend.
 

@@ -1,4 +1,4 @@
-package com.foodordering.controller;
+package com.jai.controller;
 
 import java.security.Principal;
 import java.util.Map;

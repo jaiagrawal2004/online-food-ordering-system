@@ -31,3 +31,24 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Spring Boot Config & Secrets ###
+**/application.properties
+application.properties
+application-*.properties
+application.yml
+application-*.yml
+.env
+*.env
+
+### Windows / OneDrive / OS ###
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.lnk
+.DS_Store
+
+### Logs & Temp ###
+*.log
+*.tmp
+*.bak
